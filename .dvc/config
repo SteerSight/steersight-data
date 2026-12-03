@@ -1,0 +1,6 @@
+[core]
+    remote = msi
+    autostage = true
+['remote "msi"']
+    url = s3://steerwise-data
+    endpointurl = https://s3.msi.umn.edu
