@@ -58,6 +58,19 @@ one case without the rest.
    pip install "dvc[s3]"
    ```
 
+   Then turn off a default that MSI's storage rejects. Since early 2025,
+   Amazon's Python S3 library adds a checksum to every upload, and uploads
+   fail with `XAmzContentSHA256Mismatch` until you add these two lines to
+   your shell's startup file (`~/.zshrc` on a Mac, `~/.bashrc` on Linux):
+
+   ```bash
+   export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
+   export AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
+   ```
+
+   On Windows, set both as user environment variables instead (System
+   Properties, Environment Variables).
+
 4. **Clone this repository** into the lab's data folder:
 
    ```bash
@@ -122,6 +135,7 @@ a pull request, as for code, so others can see what changed.
 
 ```bash
 git switch -c add-ct-011
+mkdir -p topbrain-2025/derived/cases     # git doesn't keep empty folders
 # copy the new folder into place, e.g. topbrain-2025/derived/cases/ct_011/
 dvc add topbrain-2025/derived/cases/ct_011
 dvc push                          # uploads the data to the bucket
