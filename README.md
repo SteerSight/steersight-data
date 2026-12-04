@@ -1,6 +1,6 @@
-# SteerWise data
+# SteerSight data
 
-The shared, versioned data for **SteerWise**: world-model-guided robotics for
+The shared, versioned data for **SteerSight**: world-model-guided robotics for
 stroke thrombectomy, a collaboration among three University of Minnesota
 research groups (Dan Keefe's, Karthik's and Tim's). SurgicalTwin and the
 project's other code read their patient cases, phantoms and atlases from
@@ -30,7 +30,7 @@ The layout matches the lab's data tree (`~/vis/data`), so code that knew the
 old paths finds the same relative paths under this repository's clone:
 
 ```
-steerwise/                       this repository, cloned to ~/vis/data/steerwise
+steersight/                       this repository, cloned to ~/vis/data/steersight
   topbrain-2025/
     README.md                    what the dataset is, its license, how to cite it
     raw.dvc                      the release zip, as received
@@ -61,11 +61,11 @@ one case without the rest.
 4. **Clone this repository** into the lab's data folder:
 
    ```bash
-   git clone https://github.com/ivlab/steerwise-data.git ~/vis/data/steerwise
-   cd ~/vis/data/steerwise
+   git clone https://github.com/ivlab/steersight-data.git ~/vis/data/steersight
+   cd ~/vis/data/steersight
    ```
 
-   On Windows, use your `$VIS` folder, for example `C:\vis\data\steerwise`.
+   On Windows, use your `$VIS` folder, for example `C:\vis\data\steersight`.
 
 5. **Give DVC your keys.** `--local` stores them in `.dvc/config.local`,
    which git ignores, so they never reach GitHub:
@@ -88,7 +88,7 @@ yet; please update this line when you find out.)
 everything (large):
 
 ```bash
-cd ~/vis/data/steerwise
+cd ~/vis/data/steersight
 git pull
 dvc pull topbrain-2025/derived/cases/ct_008
 ```

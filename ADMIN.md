@@ -1,4 +1,4 @@
-# Administering the SteerWise data
+# Administering the SteerSight data
 
 For the PI (Dan Keefe) or a long-term group admin. Students should not own
 the bucket: on MSI's S3 storage a bucket belongs to the person who created
@@ -9,7 +9,7 @@ it, not to the group.
 - **Host group:** the Keefe MSI group hosts the shared data for all three
   groups (Keefe, Karthik, Tim). Members of the other groups are added to the
   Keefe group as well; they keep their own groups for other work.
-- **Bucket:** `s3://steerwise-data` on MSI second-tier storage, endpoint
+- **Bucket:** `s3://steersight-data` on MSI second-tier storage, endpoint
   `https://s3.msi.umn.edu`, created and owned by the PI's account.
 - **Versioning:** by this git repository and DVC, not by S3 bucket
   versioning.
@@ -31,11 +31,22 @@ On an MSI login node, where `s3cmd` is set up with your keys (or on your own
 machine with `s3cmd --configure`, endpoint `s3.msi.umn.edu`):
 
 ```bash
-s3cmd mb s3://steerwise-data
+s3cmd mb s3://steersight-data
 ```
 
-If the name is taken, use `steerwise-stroke-data` and change `url` in
+If the name is taken, use `steersight-stroke-data` and change `url` in
 `.dvc/config` to match.
+
+The project was called SteerWise until December 2026. S3 buckets can't be
+renamed, so if a `steerwise-data` bucket was already made, create
+`steersight-data`, copy everything across, check it, then delete the old one:
+
+```bash
+s3cmd mb s3://steersight-data
+s3cmd sync s3://steerwise-data/ s3://steersight-data/
+s3cmd du s3://steerwise-data s3://steersight-data     # sizes should match
+s3cmd rb --recursive s3://steerwise-data
+```
 
 ## Giving people access
 
@@ -44,8 +55,8 @@ through the bucket's policy. MSI provides a helper, `set_s3policy`, and also
 documents writing a policy file and applying it with:
 
 ```bash
-s3cmd setpolicy steerwise-policy.json s3://steerwise-data
-s3cmd info s3://steerwise-data          # shows the policy now in force
+s3cmd setpolicy steersight-policy.json s3://steersight-data
+s3cmd info s3://steersight-data          # shows the policy now in force
 ```
 
 Follow MSI's current documentation for the policy file's format (the
@@ -63,7 +74,7 @@ join or leave.
 1. Add them to the Keefe group in MyMSI (external collaborators need a POI
    account first). Accounts are renewed yearly by the sponsoring PI.
 2. Add their MSI user name to the bucket policy and apply it.
-3. Give them access to `ivlab/steerwise-data` on GitHub.
+3. Give them access to `ivlab/steersight-data` on GitHub.
 
 ## Removing a person
 
