@@ -40,7 +40,7 @@ flowchart LR
 
 **See what's there.** `./sdata ls` lists every dataset folder, its size and
 whether you've downloaded it, with no download needed. You can also browse
-this repository on GitHub: each `.dvc` file stands for one folder of data,
+[this repository on GitHub](https://github.com/steersight/steersight-data): each `.dvc` file stands for one folder of data,
 and each dataset's README says what it is.
 
 **Download what you need.** Only the folders you name come down:

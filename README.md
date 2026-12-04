@@ -86,7 +86,9 @@ wherever DVC's documentation says `dvc`.
 **See what's there.** `./sdata ls` lists every dataset folder in your
 checkout, with its size and whether you've downloaded it; `./sdata ls
 topbrain-2025` narrows it to one dataset. It reads the `.dvc` files, so it
-needs no connection to MSI (run `git pull` first for the latest list).
+needs no connection to MSI (run `git pull` first for the latest list). Or
+browse [the repository on GitHub](https://github.com/steersight/steersight-data),
+where each `.dvc` file stands for one folder of data.
 
 **Download what you need.** Name the folders; leaving the names out downloads
 everything, which is large:
