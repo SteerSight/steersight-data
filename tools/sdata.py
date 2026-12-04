@@ -56,7 +56,7 @@ os.environ.update(CHECKSUM_ENV)
 
 KEY_HELP = """\
 Your MSI S3 keys are personal: an access key and a secret key. To find them,
-log in to an MSI login node (ssh <you>@agate.msi.umn.edu) and run:  s3info
+log in to an MSI login node (ssh <you>@login.msi.umn.edu) and run:  s3info
 They're also on MSI's website when you're logged in (search MSI's site for
 "S3 credentials"). If you don't have an MSI account in the project's group
 yet, ask Prof. Dan Keefe to add you."""
