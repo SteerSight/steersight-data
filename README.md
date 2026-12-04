@@ -174,10 +174,15 @@ bucket (it was created from his MSI account) and the GitHub org.
 (`/vis` or `C:\vis` on lab computers); without it, SurgicalTwin assumes `vis`
 in your home folder. Old copies keep working during the move.
 
-**Lab computers** share one clone, set up once with `.\sdata setup --shared`
-(ADMIN.md). Each person runs `.\sdata setup` under their own login, so
-everyone uses their own keys. Keep the shared folder on `main`. To add data
-or use an old version, work in your own clone.
+**Lab computers** share one clone, for example `C:\vis\data\steersight-data`.
+Whoever clones it runs `.\sdata setup --shared` once (no administrator
+terminal needed), which lets every account on the computer update the folder.
+Then each person runs `.\sdata setup` under their own login, so everyone uses
+their own keys; a shared lab login means shared keys, so prefer individual
+logins. Keep the shared folder on `main`, since pulling or checking out
+changes it for everyone; to add data or use an old version, work in your own
+clone. If two people run `sdata` at once, the second may stop with "Unable to
+acquire lock": run it again.
 
 ## If something goes wrong
 
@@ -204,10 +209,21 @@ for more.
 
 ## Administration
 
-When the group changes in MyMSI, Prof. Dan Keefe reruns
-`bash -l tools/msi-share-bucket.sh` on an MSI login node: the bucket's access
-list is a snapshot of the group, so people who join aren't covered until it
-runs again. [ADMIN.md](ADMIN.md) covers that, the bucket, reclaiming space
-and setting up a shared folder on a lab computer.
+**Giving people access.** Prof. Dan Keefe adds them to the `dfk` group in
+MyMSI and, once they've accepted, reruns this on an MSI login node from a
+clone of this repository:
+
+```bash
+bash -l tools/msi-share-bucket.sh
+```
+
+MSI's bucket policies list people individually, so the policy is a snapshot
+of the group: people who join (or leave) aren't covered until it runs again.
+The script's comments explain how it works. The bucket belongs to the account
+that created it, so it stays with Prof. Dan Keefe, not a student.
+
+**Reclaiming space.** Old versions stay in the bucket so every commit can be
+checked out. Rarely, and only after agreeing which history to keep, Prof. Dan
+Keefe runs `./sdata gc --cloud` (see `./sdata gc --help`).
 
 Questions: Prof. Dan Keefe.
