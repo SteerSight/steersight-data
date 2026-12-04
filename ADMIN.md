@@ -59,13 +59,17 @@ s3cmd rb --recursive s3://steerwise-data
 ## Giving people access
 
 MSI's S3 storage has no notion of a group: access is granted per MSI user,
-through the bucket's policy. [admin/access.txt](admin/access.txt) is the list
-of who has access, and `./sdata access` turns it into the policy:
+through the bucket's policy. `access.txt` in the private repository
+[TRUST-umn/steersight-admin](https://github.com/TRUST-umn/steersight-admin)
+is the list of who has access (it's private because it names people), and
+`./sdata access` turns it into the policy. Clone that repository next to
+this one once: `git clone https://github.com/TRUST-umn/steersight-admin.git`
+from `~/vis/data`.
 
 1. Add the person to the Keefe group in MyMSI (external collaborators need a
    POI account first; the sponsoring PI renews accounts yearly).
-2. Add a line to `admin/access.txt`: their MSI user name, `read` or `write`,
-   and who they are.
+2. Add a line to `access.txt` in `steersight-admin`: their MSI user name,
+   `read` or `write`, and who they are.
 3. On a computer where you've run `./sdata setup` with your own keys (only
    the bucket's owner can change the policy):
 
@@ -74,8 +78,8 @@ of who has access, and `./sdata access` turns it into the policy:
    ./sdata access --apply
    ```
 
-4. Commit `admin/access.txt`, and add them to the TRUST-umn org on GitHub
-   (a team with access to this repository).
+4. Commit and push `access.txt` in `steersight-admin`. This repository is
+   public, so they can clone it without a GitHub account in the org.
 5. Ask them to run `./sdata setup`; its last step tests their access.
 
 To remove someone, delete their line and repeat steps 3 and 4. Data they

@@ -10,7 +10,7 @@ Linux, sdata.cmd (just `sdata` in a terminal there) on Windows.
     sdata check              test the connection to the bucket
     sdata pull <folder>...   download folders (any other command goes to DVC)
     sdata add <from> <to>    copy a folder in, track it and upload it
-    sdata access [--apply]   (admin) show or apply admin/access.txt
+    sdata access [--apply]   (admin) show or apply the access list
 
 Everything it installs goes in .venv inside this repository (git ignores it).
 Your MSI keys go in your own account's ~/.aws/credentials, under the profile
@@ -35,7 +35,10 @@ BIN = os.path.join(VENV, 'Scripts' if WINDOWS else 'bin')
 VENV_PYTHON = os.path.join(BIN, 'python.exe' if WINDOWS else 'python')
 VENV_DVC = os.path.join(BIN, 'dvc.exe' if WINDOWS else 'dvc')
 REQUIREMENTS = os.path.join(ROOT, 'tools', 'requirements.txt')
-ACCESS_FILE = os.path.join(ROOT, 'admin', 'access.txt')
+# The bucket's access list names people, so it lives in a private repository,
+# TRUST-umn/steersight-admin, cloned next to this one.
+ACCESS_FILE = os.environ.get('SDATA_ACCESS_FILE') or os.path.join(
+    os.path.dirname(ROOT), 'steersight-admin', 'access.txt')
 REMOTE = 'msi'
 
 # How a bucket policy names an MSI user. MSI's storage is Ceph, whose policies
@@ -332,7 +335,7 @@ def cmd_add(args):
     dest = os.path.join(ROOT, *dest_rel.split('/'))
     if not os.path.isdir(src):
         fail('Not a folder: ' + src)
-    if os.path.abspath(dest) == ROOT or dest_rel.startswith(('.', 'tools', 'admin')):
+    if os.path.abspath(dest) == ROOT or dest_rel.startswith(('.', 'tools')):
         fail('Pick a data folder inside the repository, such as '
              'topbrain-2025/derived/cases/ct_011.')
     if os.path.exists(dest) and os.path.abspath(src) != os.path.abspath(dest):
@@ -370,6 +373,12 @@ USER_RE = re.compile(r'^[a-z0-9][a-z0-9._-]*$')
 
 def read_access():
     readers, writers = set(), set()
+    if not os.path.exists(ACCESS_FILE):
+        fail('No access list at %s. It\'s in the private repository\n'
+             'TRUST-umn/steersight-admin; clone it next to this folder:\n'
+             '  git clone https://github.com/TRUST-umn/steersight-admin.git %s\n'
+             '(or set SDATA_ACCESS_FILE to where access.txt is).'
+             % (ACCESS_FILE, os.path.dirname(ACCESS_FILE)))
     with open(ACCESS_FILE) as f:
         for n, line in enumerate(f, 1):
             line = line.split('#', 1)[0].strip()
@@ -378,7 +387,7 @@ def read_access():
             parts = line.split()
             if len(parts) < 2 or parts[1] not in ('read', 'write') or not USER_RE.match(parts[0]):
                 fail('%s line %d: expected "<msi user name> read|write  # who"'
-                     % (os.path.relpath(ACCESS_FILE, ROOT), n))
+                     % (ACCESS_FILE, n))
             (writers if parts[1] == 'write' else readers).add(parts[0])
     return readers, writers
 
@@ -417,13 +426,13 @@ def cmd_access(args):
         have = None
     show = lambda p: json.dumps(p, indent=2, sort_keys=True).splitlines()
     say('%d people can read, %d of them can also upload (%s).'
-        % (len(readers | writers), len(writers), os.path.relpath(ACCESS_FILE, ROOT)))
+        % (len(readers | writers), len(writers), ACCESS_FILE))
     if have is not None and show(have) == show(want):
         say('The bucket policy already matches. Nothing to do.')
         return
     say('\nChanges to the bucket policy:')
     for line in difflib.unified_diff(show(have) if have else [], show(want),
-                                     'current', 'admin/access.txt', lineterm=''):
+                                     'current', 'access.txt', lineterm=''):
         say('  ' + line)
     if '--apply' not in args:
         say('\nNothing changed yet. To apply:  %s access --apply' % launcher())
@@ -437,13 +446,14 @@ def cmd_access(args):
             fail('Applying the policy failed. ' + explain(err, bucket) +
                  '\n(Only the bucket\'s owner can change its policy.)')
     say('\nApplied.')
-    git = lambda *a: subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True).stdout.strip()
-    if git('status', '--porcelain', '--', 'admin/access.txt'):
-        say('Now commit and push admin/access.txt, so the record matches the bucket.')
-    elif git('log', '--oneline', '@{u}..HEAD', '--', 'admin/access.txt'):
-        say('Now push your commit of admin/access.txt, so the record matches the bucket.')
+    where = os.path.dirname(ACCESS_FILE)
+    git = lambda *a: subprocess.run(['git', '-C', where, *a], capture_output=True, text=True).stdout.strip()
+    if git('status', '--porcelain', '--', 'access.txt'):
+        say('Now commit and push access.txt in %s, so the record matches the bucket.' % where)
+    elif git('log', '--oneline', '@{u}..HEAD', '--', 'access.txt'):
+        say('Now push your commit of access.txt in %s, so the record matches.' % where)
     else:
-        say('admin/access.txt is already committed and pushed, so the record matches.')
+        say('access.txt is already committed and pushed, so the record matches.')
 
 
 # ----------------------------------------------------------------- main ----

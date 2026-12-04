@@ -21,6 +21,11 @@ bucket and your computer. You download only the folders you need.
 - **Respect each dataset's license.** The challenge datasets are for
   non-commercial research. Keep copies off public machines and cite each
   dataset in anything you publish; each dataset's `README.md` says how.
+- **This repository is public; the data aren't.** Anyone can read these
+  files, but only people on the bucket's access list can download the data.
+  When you describe a dataset in its `README.md` or a commit message, say
+  what it is and how to cite it, but leave out unpublished methods and
+  anything about a person.
 - **Never commit data files to git.** Add them with `./sdata add` (below);
   git then tracks only the pointer file.
 
