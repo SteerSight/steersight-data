@@ -12,8 +12,17 @@ commit. The data are stored in an S3 bucket on MSI's second-tier storage,
 and [DVC](https://dvc.org) (Data Version Control) moves them between the
 bucket and your computer. You download only the folders you need.
 
-New here? [OVERVIEW.md](OVERVIEW.md) is a one-page summary of how the team
-works with the data.
+```mermaid
+flowchart LR
+    GH["<b>GitHub</b><br/>steersight/steersight-data<br/>pointer files, READMEs, sdata<br/>public, holds no data"]
+    ME["<b>Your computer</b><br/>vis/data/steersight-data<br/>a clone, plus the datasets you pulled"]
+    MSI["<b>MSI Tier 2</b><br/>s3://steersight-data<br/>the data files, 120 TB quota<br/>open to the dfk MSI group"]
+    GH <-- "git pull / git push" --> ME
+    ME <-- "./sdata pull / ./sdata add" --> MSI
+```
+
+One helper, `sdata`, handles setup, downloads and uploads. Every git commit
+is a complete snapshot of the data, so any past version can be restored.
 
 ## Rules
 
@@ -53,16 +62,24 @@ one case without the rest.
 
 ## Setup (once)
 
-You need an MSI account in the project's group (Prof. Dan Keefe adds you; people
-without a UMN Internet ID need a Person of Interest account first), Git and
-Python 3.9 or newer. On a Mac, `xcode-select --install` provides both.
+You need Git and Python 3.9 or newer (on a Mac, `xcode-select --install`
+provides both), and three steps:
 
-```bash
-cd /vis/data
-git clone https://github.com/steersight/steersight-data.git
-cd steersight-data
-./sdata setup
-```
+1. **Get into the MSI group.** Prof. Dan Keefe adds you to the `dfk` group in
+   MyMSI (people without a UMN Internet ID need a Person of Interest account
+   first). Accept the invitation at
+   <https://mymsi.msi.umn.edu/user/user-agreement/>, then tell him, so he can
+   share the bucket with you.
+2. **Find your keys.** Run `ssh <your-msi-username>@login.msi.umn.edu`, then
+   `s3info`. The keys are yours alone: never share or commit them.
+3. **Clone and set up:**
+
+   ```bash
+   cd /vis/data
+   git clone https://github.com/steersight/steersight-data.git
+   cd steersight-data
+   ./sdata setup
+   ```
 
 Clone into your machine's vis folder: `/vis/data` on Linux lab computers,
 `C:\vis\data` on Windows ones, or wherever you keep it on your own laptop.
@@ -71,7 +88,7 @@ a lab computer where the folder is already there, skip the clone: just `cd`
 into it and run setup.
 
 Setup installs DVC into `.venv` inside the folder, asks for your MSI S3 keys
-(it tells you where to find them), and tests the connection. Your keys are
+(from step 2), and tests the connection. Your keys are
 saved for your own computer account only (in `~/.aws/credentials`, profile
 `steersight`), never in this folder or on GitHub. Run it again any time;
 `./sdata setup --keys` enters new keys, and `./sdata check` just tests.
@@ -136,6 +153,32 @@ were made (which script, which version of the code), so a later reader can
 reproduce them. Upload before you push the commit (`add` does this for you);
 otherwise others get a pointer to data that isn't in the bucket yet.
 
+## Who can do what
+
+| Action | Anyone | dfk group | Prof. Dan Keefe |
+|---|---|---|---|
+| Read this repository | yes | yes | yes |
+| Download data | no | yes | yes |
+| Upload data | no | yes | yes |
+| Push pointer files | no | org members | yes |
+| Delete data | no | no | yes |
+
+Pushing to GitHub needs membership in the `steersight` GitHub org. The bucket
+has no versioning, so deleting is kept to Prof. Dan Keefe, who owns the
+bucket (it was created from his MSI account) and the GitHub org.
+
+## In code and on lab computers
+
+**SurgicalTwin** looks for data in `$SURGICALTWIN_DATA_DIR`, then
+`$VIS/data/steersight-data`, then `$VIS/data`. Set `VIS` to your vis folder
+(`/vis` or `C:\vis` on lab computers); without it, SurgicalTwin assumes `vis`
+in your home folder. Old copies keep working during the move.
+
+**Lab computers** share one clone, set up once with `.\sdata setup --shared`
+(ADMIN.md). Each person runs `.\sdata setup` under their own login, so
+everyone uses their own keys. Keep the shared folder on `main`. To add data
+or use an old version, work in your own clone.
+
 ## If something goes wrong
 
 `./sdata check` tests your keys and access and says what to do. The usual
@@ -161,5 +204,10 @@ for more.
 
 ## Administration
 
-[ADMIN.md](ADMIN.md) covers the bucket, giving people access, and setting up
-a shared folder on a lab computer.
+When the group changes in MyMSI, Prof. Dan Keefe reruns
+`bash -l tools/msi-share-bucket.sh` on an MSI login node: the bucket's access
+list is a snapshot of the group, so people who join aren't covered until it
+runs again. [ADMIN.md](ADMIN.md) covers that, the bucket, reclaiming space
+and setting up a shared folder on a lab computer.
+
+Questions: Prof. Dan Keefe.
