@@ -30,7 +30,7 @@ The layout matches the lab's data tree (`~/vis/data`), so code that knew the
 old paths finds the same relative paths under this repository's clone:
 
 ```
-steersight/                       this repository, cloned to ~/vis/data/steersight
+steersight-data/                  this repository, cloned to ~/vis/data/steersight-data
   topbrain-2025/
     README.md                    what the dataset is, its license, how to cite it
     raw.dvc                      the release zip, as received
@@ -61,11 +61,11 @@ one case without the rest.
 4. **Clone this repository** into the lab's data folder:
 
    ```bash
-   git clone https://github.com/TRUST-umn/steersight-data.git ~/vis/data/steersight
-   cd ~/vis/data/steersight
+   git clone https://github.com/TRUST-umn/steersight-data.git ~/vis/data/steersight-data
+   cd ~/vis/data/steersight-data
    ```
 
-   On Windows, use your `$VIS` folder, for example `C:\vis\data\steersight`.
+   On Windows, use your `$VIS` folder, for example `C:\vis\data\steersight-data`.
 
 5. **Give DVC your keys.** `--local` stores them in `.dvc/config.local`,
    which git ignores, so they never reach GitHub:
@@ -99,7 +99,7 @@ MSI's S3 endpoint works off campus without the UMN VPN (checked December
 everything (large):
 
 ```bash
-cd ~/vis/data/steersight
+cd ~/vis/data/steersight-data
 git pull
 dvc pull topbrain-2025/derived/cases/ct_008
 ```
