@@ -12,6 +12,9 @@ commit. The data are stored in an S3 bucket on MSI's second-tier storage,
 and [DVC](https://dvc.org) (Data Version Control) moves them between the
 bucket and your computer. You download only the folders you need.
 
+New here? [OVERVIEW.md](OVERVIEW.md) is a one-page summary of how the team
+works with the data.
+
 ## Rules
 
 - **No patient records, ever.** Only de-identified research data (such as the
