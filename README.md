@@ -34,11 +34,11 @@ works with the data.
 
 ## Layout
 
-The layout matches the lab's data tree (`~/vis/data`), so code that knew the
+The layout matches the lab's data tree (`vis/data`), so code that knew the
 old paths finds the same relative paths under this repository's clone:
 
 ```
-steersight-data/                  this repository, cloned to ~/vis/data/steersight-data
+steersight-data/                  this repository, cloned into vis/data
   topbrain-2025/
     README.md                    what the dataset is, its license, how to cite it
     raw.dvc                      the release zip, as received
@@ -58,15 +58,17 @@ without a UMN Internet ID need a Person of Interest account first), Git and
 Python 3.9 or newer. On a Mac, `xcode-select --install` provides both.
 
 ```bash
-cd ~/vis/data
+cd /vis/data
 git clone https://github.com/steersight/steersight-data.git
 cd steersight-data
 ./sdata setup
 ```
 
-On Windows, clone into your `vis\data` folder (for example `C:\vis\data`)
-and run `.\sdata setup` instead (PowerShell and cmd both need the `.\`). On a lab computer where the folder is already
-there, skip the clone: just `cd` into it and run setup.
+Clone into your machine's vis folder: `/vis/data` on Linux lab computers,
+`C:\vis\data` on Windows ones, or wherever you keep it on your own laptop.
+On Windows, run `.\sdata setup` (PowerShell and cmd both need the `.\`). On
+a lab computer where the folder is already there, skip the clone: just `cd`
+into it and run setup.
 
 Setup installs DVC into `.venv` inside the folder, asks for your MSI S3 keys
 (it tells you where to find them), and tests the connection. Your keys are

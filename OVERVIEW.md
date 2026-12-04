@@ -8,7 +8,7 @@ snapshot of the data, so any past version can be restored.
 ```mermaid
 flowchart LR
     GH["<b>GitHub</b><br/>steersight/steersight-data<br/>pointer files, READMEs, sdata<br/>public, holds no data"]
-    ME["<b>Your computer</b><br/>~/vis/data/steersight-data<br/>a clone, plus the datasets you pulled"]
+    ME["<b>Your computer</b><br/>vis/data/steersight-data<br/>a clone, plus the datasets you pulled"]
     MSI["<b>MSI Tier 2</b><br/>s3://steersight-data<br/>the data files, 120 TB quota<br/>open to the dfk MSI group"]
     GH <-- "git pull / git push" --> ME
     ME <-- "./sdata pull / ./sdata add" --> MSI
@@ -26,13 +26,15 @@ flowchart LR
    keys and tests your access:
 
    ```bash
-   cd ~/vis/data
+   cd /vis/data
    git clone https://github.com/steersight/steersight-data.git
    cd steersight-data
    ./sdata setup
    ```
 
-   On Windows, use `.\sdata setup`.
+   Use your machine's vis folder: `/vis/data` on Linux lab computers,
+   `C:\vis\data` on Windows ones (with `.\sdata setup`), or wherever you keep
+   it on your own laptop.
 
 ## Everyday use
 
@@ -76,8 +78,9 @@ has no versioning, so deleting is kept to the owner.
 ## In code and on lab computers
 
 **SurgicalTwin** looks for data in `$SURGICALTWIN_DATA_DIR`, then
-`$VIS/data/steersight-data`, then `$VIS/data`. A pulled case is found with no
-configuration, and old copies keep working during the move.
+`$VIS/data/steersight-data`, then `$VIS/data`. Set `VIS` to your vis folder
+(`/vis` or `C:\vis` on lab computers); without it, SurgicalTwin assumes `vis`
+in your home folder. Old copies keep working during the move.
 
 **Lab computers** share one clone, set up once with `.\sdata setup --shared`.
 Each person runs `.\sdata setup` under their own login, so everyone uses their
