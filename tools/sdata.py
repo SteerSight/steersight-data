@@ -55,7 +55,7 @@ Your MSI S3 keys are personal: an access key and a secret key. To find them,
 log in to an MSI login node (ssh <you>@agate.msi.umn.edu) and run:  s3info
 They're also on MSI's website when you're logged in (search MSI's site for
 "S3 credentials"). If you don't have an MSI account in the project's group
-yet, ask the PI to add you."""
+yet, ask Prof. Dan Keefe to add you."""
 
 
 def say(msg=''):
@@ -284,9 +284,9 @@ def explain(err, bucket):
                     % (code, launcher()))
         if code in ('AccessDenied', '403', 'Forbidden'):
             return ('Your keys work, but you don\'t have access to the bucket %s yet. '
-                    'Send the PI your MSI user name and ask to be added.' % bucket)
+                    'Send Prof. Dan Keefe your MSI user name and ask to be added.' % bucket)
         if code in ('NoSuchBucket', '404', 'NotFound'):
-            return 'The bucket %s doesn\'t exist. Tell the PI.' % bucket
+            return 'The bucket %s doesn\'t exist. Tell Prof. Dan Keefe.' % bucket
         return 'MSI returned an error: %s' % code
     return 'Unexpected error: %s' % err
 

@@ -17,7 +17,7 @@ bucket and your computer. You download only the folders you need.
 - **No patient records, ever.** Only de-identified research data (such as the
   public TopBrain and TopCoW challenge datasets) and phantom data go here.
   Data with protected health information (PHI) must not be stored on MSI's
-  second-tier storage or in Google Drive; ask the PI first.
+  second-tier storage or in Google Drive; ask Prof. Dan Keefe first.
 - **Respect each dataset's license.** The challenge datasets are for
   non-commercial research. Keep copies off public machines and cite each
   dataset in anything you publish; each dataset's `README.md` says how.
@@ -45,7 +45,7 @@ one case without the rest.
 
 ## Setup (once)
 
-You need an MSI account in the project's group (the PI adds you; people
+You need an MSI account in the project's group (Prof. Dan Keefe adds you; people
 without a UMN Internet ID need a Person of Interest account first), Git and
 Python 3.9 or newer. On a Mac, `xcode-select --install` provides both.
 
@@ -95,7 +95,7 @@ changes the files for everyone.
 
 ## Adding or updating data
 
-You need write access (ask the PI). One command copies a folder in, tracks it
+You need write access (ask Prof. Dan Keefe). One command copies a folder in, tracks it
 and uploads it, then prints the git commands to finish:
 
 ```bash
@@ -117,7 +117,7 @@ otherwise others get a pointer to data that isn't in the bucket yet.
 causes:
 
 - **Your keys are wrong:** `./sdata setup --keys`.
-- **Your keys work but you have no access:** send the PI your MSI user name.
+- **Your keys work but you have no access:** send Prof. Dan Keefe your MSI user name.
 - **`The config profile (steersight) could not be found`:** you haven't run
   `./sdata setup` on this computer account yet.
 - **`XAmzContentSHA256Mismatch`:** you ran `dvc` directly; use `./sdata`.

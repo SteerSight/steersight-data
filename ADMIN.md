@@ -1,6 +1,6 @@
 # Administering the SteerSight data
 
-For the PI (Dan Keefe) or a long-term group admin. Students should not own
+For Prof. Dan Keefe or a long-term group admin. Students should not own
 the bucket: on MSI's S3 storage a bucket belongs to the person who created
 it, not to the group.
 
@@ -10,7 +10,7 @@ it, not to the group.
   groups (Keefe, Karthik, Tim). Members of the other groups are added to the
   Keefe group as well; they keep their own groups for other work.
 - **Bucket:** `s3://steersight-data` on MSI second-tier storage, endpoint
-  `https://s3.msi.umn.edu`, created and owned by the PI's account (created
+  `https://s3.msi.umn.edu`, created and owned by Prof. Dan Keefe's account (created
   December 2026; the old `steerwise-data` bucket was removed).
 - **GitHub:** this repository lives in the project's GitHub org, TRUST-umn
   (proposed to be renamed `steersight`; GitHub redirects the old URLs after a
