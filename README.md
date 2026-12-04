@@ -78,9 +78,20 @@ one case without the rest.
    If you already keep them in `~/.aws/credentials` under a profile, say
    `[msi]`, use `dvc remote modify --local msi profile msi` instead.
 
-If downloads fail from home but work on campus, connect to the UMN VPN.
-(Whether MSI's S3 endpoint needs the VPN off campus has not been confirmed
-yet; please update this line when you find out.)
+6. **Check the connection.** This lists what's in the bucket against your
+   checkout, and fails with an error if your keys or access are wrong:
+
+   ```bash
+   dvc status --cloud
+   ```
+
+   "Cache and remote 'msi' are in sync" (or a list of files to pull) means
+   you're set up. `AccessDenied` means your keys are wrong or the bucket's
+   policy doesn't include you yet (ask the PI); `NoSuchBucket` means the
+   bucket hasn't been made (ADMIN.md).
+
+MSI's S3 endpoint works off campus without the UMN VPN (checked December
+2026 from an off-campus cloud machine).
 
 ## Everyday use
 

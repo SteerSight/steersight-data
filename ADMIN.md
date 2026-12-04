@@ -10,7 +10,9 @@ it, not to the group.
   groups (Keefe, Karthik, Tim). Members of the other groups are added to the
   Keefe group as well; they keep their own groups for other work.
 - **Bucket:** `s3://steersight-data` on MSI second-tier storage, endpoint
-  `https://s3.msi.umn.edu`, created and owned by the PI's account.
+  `https://s3.msi.umn.edu`, created and owned by the PI's account. (December
+  2026: not created yet. A `steerwise-data` bucket from before the rename
+  exists; see "Creating the bucket" for moving it.)
 - **Versioning:** by this git repository and DVC, not by S3 bucket
   versioning.
 
@@ -19,7 +21,8 @@ it, not to the group.
 Record the answers here when you have them.
 
 - [ ] The group's current second-tier quota.
-- [ ] Whether `s3.msi.umn.edu` is reachable off campus without the UMN VPN.
+- [x] Whether `s3.msi.umn.edu` is reachable off campus without the UMN VPN:
+      **yes** (December 2026, from an off-campus cloud machine).
 - [ ] The exact bucket-policy format MSI's storage accepts for granting other
       MSI users read or read-write access, or that `set_s3policy` covers it.
 - [ ] Whether a project-level group (rather than one PI's group) is
