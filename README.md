@@ -21,8 +21,8 @@ bucket and your computer. You download only the folders you need.
 - **Respect each dataset's license.** The challenge datasets are for
   non-commercial research. Keep copies off public machines and cite each
   dataset in anything you publish; each dataset's `README.md` says how.
-- **Never commit data files to git.** Add them with `dvc add` (below); git
-  then tracks only the pointer file.
+- **Never commit data files to git.** Add them with `./sdata add` (below);
+  git then tracks only the pointer file.
 
 ## Layout
 
@@ -43,114 +43,84 @@ steersight-data/                  this repository, cloned to ~/vis/data/steersig
 Each case or phantom folder is tracked as **one unit**, so you can download
 one case without the rest.
 
-## One-time setup
+## Setup (once)
 
-1. **Get an MSI account in the project's group.** The PI adds you in MyMSI.
-   People without a UMN Internet ID need a Person of Interest (POI) account
-   first; ask the PI.
-2. **Get your MSI S3 keys.** Each person has their own access key and secret
-   key. Find them on MSI's website (the S3 credentials page, when logged in)
-   or by running `s3info` on an MSI login node. Keep them private.
-3. **Install DVC** with S3 support, in the Python environment you use for the
-   project:
+You need an MSI account in the project's group (the PI adds you; people
+without a UMN Internet ID need a Person of Interest account first), Git and
+Python 3.9 or newer. On a Mac, `xcode-select --install` provides both.
 
-   ```bash
-   pip install "dvc[s3]"
-   ```
+```bash
+cd ~/vis/data
+git clone https://github.com/TRUST-umn/steersight-data.git
+cd steersight-data
+./sdata setup
+```
 
-   Then turn off a default that MSI's storage rejects. Since early 2025,
-   Amazon's Python S3 library adds a checksum to every upload, and uploads
-   fail with `XAmzContentSHA256Mismatch` until you add these two lines to
-   your shell's startup file (`~/.zshrc` on a Mac, `~/.bashrc` on Linux):
+On Windows, clone into your `vis\data` folder (for example `C:\vis\data`)
+and run `sdata setup` instead. On a lab computer where the folder is already
+there, skip the clone: just `cd` into it and run setup.
 
-   ```bash
-   export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
-   export AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
-   ```
+Setup installs DVC into `.venv` inside the folder, asks for your MSI S3 keys
+(it tells you where to find them), and tests the connection. Your keys are
+saved for your own computer account only (in `~/.aws/credentials`, profile
+`steersight`), never in this folder or on GitHub. Run it again any time;
+`./sdata setup --keys` enters new keys, and `./sdata check` just tests.
 
-   On Windows, set both as user environment variables instead (System
-   Properties, Environment Variables).
-
-4. **Clone this repository** into the lab's data folder:
-
-   ```bash
-   git clone https://github.com/TRUST-umn/steersight-data.git ~/vis/data/steersight-data
-   cd ~/vis/data/steersight-data
-   ```
-
-   On Windows, use your `$VIS` folder, for example `C:\vis\data\steersight-data`.
-
-5. **Give DVC your keys.** `--local` stores them in `.dvc/config.local`,
-   which git ignores, so they never reach GitHub:
-
-   ```bash
-   dvc remote modify --local msi access_key_id     <your access key>
-   dvc remote modify --local msi secret_access_key <your secret key>
-   ```
-
-   If you already keep them in `~/.aws/credentials` under a profile, say
-   `[msi]`, use `dvc remote modify --local msi profile msi` instead.
-
-6. **Check the connection.** This lists what's in the bucket against your
-   checkout, and fails with an error if your keys or access are wrong:
-
-   ```bash
-   dvc status --cloud
-   ```
-
-   "Cache and remote 'msi' are in sync" (or a list of files to pull) means
-   you're set up. `AccessDenied` means your keys are wrong or the bucket's
-   policy doesn't include you yet (ask the PI); `NoSuchBucket` means the
-   bucket hasn't been made (ADMIN.md).
-
-MSI's S3 endpoint works off campus without the UMN VPN (checked December
-2026 from an off-campus cloud machine).
+MSI's storage works off campus without the UMN VPN.
 
 ## Everyday use
 
-**Download what you need.** Name the folders; omit the names to download
-everything (large):
+`./sdata` (`sdata` on Windows) runs DVC with the settings MSI needs, so use it
+wherever DVC's documentation says `dvc`.
+
+**Download what you need.** Name the folders; leaving the names out downloads
+everything, which is large:
 
 ```bash
-cd ~/vis/data/steersight-data
 git pull
-dvc pull topbrain-2025/derived/cases/ct_008
+./sdata pull topbrain-2025/derived/cases/ct_008
 ```
 
-`dvc status` tells you whether your local copy matches the current commit.
-
 **Use an older version.** Every git commit is a complete snapshot of the
-data. Check out the commit or tag, then let DVC update your files:
+data:
 
 ```bash
 git checkout <commit-or-tag>
-dvc checkout                      # or: dvc pull <folder>, if not yet downloaded
-git checkout main && dvc checkout # back to the latest
+./sdata checkout
 ```
+
+`git checkout main` followed by `./sdata checkout` returns to the latest. On a
+shared lab computer, do this in your own clone, not the shared folder: it
+changes the files for everyone.
 
 ## Adding or updating data
 
-Anyone in the group with write access can do this. Work on a branch and open
-a pull request, as for code, so others can see what changed.
+You need write access (ask the PI). One command copies a folder in, tracks it
+and uploads it, then prints the git commands to finish:
 
 ```bash
-git switch -c add-ct-011
-mkdir -p topbrain-2025/derived/cases     # git doesn't keep empty folders
-# copy the new folder into place, e.g. topbrain-2025/derived/cases/ct_011/
-dvc add topbrain-2025/derived/cases/ct_011
-dvc push                          # uploads the data to the bucket
-git commit -m "TopBrain case 011, prepared with ..."   # the .dvc file is staged for you
-git push -u origin add-ct-011
+./sdata add ~/scans/ct_011 topbrain-2025/derived/cases/ct_011
 ```
 
-To change a folder that is already tracked, edit its files and run
-`dvc add <folder>` again, then `dvc push` and commit. Always `dvc push`
-**before** pushing the commit; otherwise others get a pointer to data that
-is not in the bucket yet.
+It asks you to confirm the data contain no PHI first. To change a folder
+that's already tracked, edit its files, then run
+`./sdata add <folder> <folder>` with the same path twice.
 
-Describe in the commit message, or in the dataset's `README.md`, how the
-data were made (which script, which version of the code), so a later reader
-can reproduce them.
+Describe in the commit message, or in the dataset's `README.md`, how the data
+were made (which script, which version of the code), so a later reader can
+reproduce them. Upload before you push the commit (`add` does this for you);
+otherwise others get a pointer to data that isn't in the bucket yet.
+
+## If something goes wrong
+
+`./sdata check` tests your keys and access and says what to do. The usual
+causes:
+
+- **Your keys are wrong:** `./sdata setup --keys`.
+- **Your keys work but you have no access:** send the PI your MSI user name.
+- **`The config profile (steersight) could not be found`:** you haven't run
+  `./sdata setup` on this computer account yet.
+- **`XAmzContentSHA256Mismatch`:** you ran `dvc` directly; use `./sdata`.
 
 ## How it works, briefly
 
@@ -165,5 +135,5 @@ for more.
 
 ## Administration
 
-[ADMIN.md](ADMIN.md) covers the bucket, its access policy, and adding and
-removing people.
+[ADMIN.md](ADMIN.md) covers the bucket, giving people access, and setting up
+a shared folder on a lab computer.

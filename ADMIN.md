@@ -10,9 +10,8 @@ it, not to the group.
   groups (Keefe, Karthik, Tim). Members of the other groups are added to the
   Keefe group as well; they keep their own groups for other work.
 - **Bucket:** `s3://steersight-data` on MSI second-tier storage, endpoint
-  `https://s3.msi.umn.edu`, created and owned by the PI's account. (December
-  2026: not created yet. A `steerwise-data` bucket from before the rename
-  exists; see "Creating the bucket" for moving it.)
+  `https://s3.msi.umn.edu`, created and owned by the PI's account (created
+  December 2026; the old `steerwise-data` bucket was removed).
 - **GitHub:** this repository lives in the project's GitHub org, TRUST-umn
   (proposed to be renamed `steersight`; GitHub redirects the old URLs after a
   rename). Grant access through the org's teams.
@@ -26,8 +25,9 @@ Record the answers here when you have them.
 - [ ] The group's current second-tier quota.
 - [x] Whether `s3.msi.umn.edu` is reachable off campus without the UMN VPN:
       **yes** (December 2026, from an off-campus cloud machine).
-- [ ] The exact bucket-policy format MSI's storage accepts for granting other
-      MSI users read or read-write access, or that `set_s3policy` covers it.
+- [ ] How a bucket policy names another MSI user. `./sdata access` assumes
+      Ceph's form, `arn:aws:iam:::user/<MSI user name>` (`PRINCIPAL` in
+      `tools/sdata.py`); confirm, or get the right form, and change it there.
 - [ ] Whether a project-level group (rather than one PI's group) is
       available for multi-PI work.
 
@@ -56,37 +56,64 @@ s3cmd rb --recursive s3://steerwise-data
 
 ## Giving people access
 
-MSI's S3 storage has no notion of a group: access is granted per user,
-through the bucket's policy. MSI provides a helper, `set_s3policy`, and also
-documents writing a policy file and applying it with:
+MSI's S3 storage has no notion of a group: access is granted per MSI user,
+through the bucket's policy. [admin/access.txt](admin/access.txt) is the list
+of who has access, and `./sdata access` turns it into the policy:
 
-```bash
-s3cmd setpolicy steersight-policy.json s3://steersight-data
-s3cmd info s3://steersight-data          # shows the policy now in force
+1. Add the person to the Keefe group in MyMSI (external collaborators need a
+   POI account first; the sponsoring PI renews accounts yearly).
+2. Add a line to `admin/access.txt`: their MSI user name, `read` or `write`,
+   and who they are.
+3. On a computer where you've run `./sdata setup` with your own keys (only
+   the bucket's owner can change the policy):
+
+   ```bash
+   ./sdata access            # shows what would change
+   ./sdata access --apply
+   ```
+
+4. Commit `admin/access.txt`, and add them to the TRUST-umn org on GitHub
+   (a team with access to this repository).
+5. Ask them to run `./sdata setup`; its last step tests their access.
+
+To remove someone, delete their line and repeat steps 3 and 4. Data they
+uploaded stay in the bucket: DVC stores data by content, not by uploader.
+
+The first time you apply a policy, ask one reader to run `./sdata check`
+right after. If they get "no access", MSI names users differently from what
+`PRINCIPAL` assumes (see "To confirm with MSI" above).
+
+## A shared folder on a lab computer
+
+Several people can share one checkout, for example `C:\vis\data\steersight-data`
+on a lab computer. Each person's MSI keys live in their own computer account
+(`~/.aws/credentials`), not in the folder, so everyone uses their own keys
+and access. Set it up once, from an administrator terminal on Windows:
+
+```bat
+cd C:\vis\data
+git clone https://github.com/TRUST-umn/steersight-data.git
+cd steersight-data
+sdata setup --shared
 ```
 
-Follow MSI's current documentation for the policy file's format (the
-"Principal" that names an MSI user in particular). Grant:
+`--shared` gives every account on the computer write access to the folder
+(on Linux it makes DVC's cache group-writable, and says which group commands
+to run). Then each person logs in as themselves and runs `sdata setup` in the
+folder; that trusts the folder for their git (it was created by another
+account) and saves their keys. The Python environment in `.venv` is shared,
+so later setups take seconds.
 
-- **read** (`s3:GetObject`, `s3:ListBucket`) to everyone in the project;
-- **read and write** (also `s3:PutObject`) to the people who prepare data.
+Things to know about sharing:
 
-Keep the policy file in this repository's history (it holds MSI user names,
-not secrets) so everyone can see who has access, and update it when people
-join or leave.
-
-## Adding a person
-
-1. Add them to the Keefe group in MyMSI (external collaborators need a POI
-   account first). Accounts are renewed yearly by the sponsoring PI.
-2. Add their MSI user name to the bucket policy and apply it.
-3. Give them access to `TRUST-umn/steersight-data` on GitHub.
-
-## Removing a person
-
-Remove them from the bucket policy (and apply it), from the GitHub
-repository, and, if they are leaving, from the MSI group. Data they pushed
-stay in the bucket: DVC stores data by content, not by uploader.
+- **One checkout means one version for everyone.** Pulling updates the data
+  for every user, and checking out an old commit changes it under everyone's
+  feet. Keep the shared folder on `main`; anyone who needs an old version or
+  wants to add data uses their own clone.
+- **Two DVC commands at once** in the same folder: the second waits briefly,
+  then stops with "Unable to acquire lock". Run it again.
+- **A shared Windows login** (everyone uses one lab account) shares one set
+  of MSI keys, whoever entered them. Prefer individual logins.
 
 ## Disk use
 

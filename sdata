@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs tools/sdata.py, the SteerSight data helper. Start with: ./sdata setup
+root="$(cd "$(dirname "$0")" && pwd)"
+if [ -x "$root/.venv/bin/python" ]; then
+    exec "$root/.venv/bin/python" "$root/tools/sdata.py" "$@"
+fi
+for py in python3 python; do
+    if command -v "$py" >/dev/null 2>&1 &&
+        "$py" -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then
+        exec "$py" "$root/tools/sdata.py" "$@"
+    fi
+done
+echo "sdata needs Python 3.9 or newer. On a Mac, run: xcode-select --install" >&2
+exit 1
