@@ -6,7 +6,8 @@ it, not to the group.
 
 ## Decisions on record
 
-- **Host group:** the Keefe MSI group hosts the shared data for all three
+- **Host group:** the Keefe MSI group (`dfk`, 14 members in December 2026)
+  hosts the shared data for all three
   groups (Keefe, Karthik, Tim). Members of the other groups are added to the
   Keefe group as well; they keep their own groups for other work.
 - **Bucket:** `s3://steersight-data` on MSI second-tier storage, endpoint
@@ -22,7 +23,8 @@ it, not to the group.
 
 Record the answers here when you have them.
 
-- [ ] The group's current second-tier quota.
+- [x] The group's second-tier quota: **120 TB** for the `dfk` group
+      (December 2026).
 - [x] Whether `s3.msi.umn.edu` is reachable off campus without the UMN VPN:
       **yes** (December 2026, from an off-campus cloud machine).
 - [ ] How a bucket policy names another MSI user. `./sdata access` assumes
