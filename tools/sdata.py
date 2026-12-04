@@ -15,7 +15,8 @@ Linux, sdata.cmd (just `sdata` in a terminal there) on Windows.
 Everything it installs goes in .venv inside this repository (git ignores it).
 Your MSI keys go in your own account's ~/.aws/credentials, under the profile
 "steersight", never in this folder, so several people can share one checkout
-on a lab computer, each with their own keys.
+on a lab computer, each with their own keys. For scripts, setup also takes
+the keys from SDATA_ACCESS_KEY and SDATA_SECRET_KEY.
 """
 import difflib
 import getpass
@@ -194,12 +195,25 @@ def migrate_local_keys():
     say('Moved your keys out of .dvc/config.local.')
 
 
+def read_secret(prompt):
+    if sys.stdin.isatty():
+        return getpass.getpass(prompt)
+    print(prompt, end='', flush=True)  # piped in: nothing to hide
+    return sys.stdin.readline()
+
+
 def ask_keys():
+    access = os.environ.get('SDATA_ACCESS_KEY', '').strip()
+    secret = os.environ.get('SDATA_SECRET_KEY', '').strip()
+    if access and secret:
+        say('Using the keys in SDATA_ACCESS_KEY and SDATA_SECRET_KEY.')
+        save_keys(access, secret)
+        return
     say()
     say(KEY_HELP)
     say()
     access = input('MSI S3 access key: ').strip()
-    secret = getpass.getpass('MSI S3 secret key (not shown as you type or paste): ').strip()
+    secret = read_secret('MSI S3 secret key (not shown as you type or paste): ').strip()
     if not access or not secret:
         fail('Both keys are needed; nothing was saved.')
     save_keys(access, secret)
