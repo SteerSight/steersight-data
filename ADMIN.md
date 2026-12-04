@@ -13,9 +13,9 @@ it, not to the group.
 - **Bucket:** `s3://steersight-data` on MSI second-tier storage, endpoint
   `https://s3.msi.umn.edu`, created and owned by Prof. Dan Keefe's account (created
   December 2026; the old `steerwise-data` bucket was removed).
-- **GitHub:** this repository lives in the project's GitHub org, TRUST-umn
-  (proposed to be renamed `steersight`; GitHub redirects the old URLs after a
-  rename). Grant access through the org's teams.
+- **GitHub:** this repository is public, in the project's GitHub org,
+  `steersight` (called TRUST-umn until December 2026; GitHub redirects the
+  old URLs). The access list is in the private `steersight/steersight-admin`.
 - **Versioning:** by this git repository and DVC, not by S3 bucket
   versioning.
 
@@ -60,10 +60,10 @@ s3cmd rb --recursive s3://steerwise-data
 
 MSI's S3 storage has no notion of a group: access is granted per MSI user,
 through the bucket's policy. `access.txt` in the private repository
-[TRUST-umn/steersight-admin](https://github.com/TRUST-umn/steersight-admin)
+[steersight/steersight-admin](https://github.com/steersight/steersight-admin)
 is the list of who has access (it's private because it names people), and
 `./sdata access` turns it into the policy. Clone that repository next to
-this one once: `git clone https://github.com/TRUST-umn/steersight-admin.git`
+this one once: `git clone https://github.com/steersight/steersight-admin.git`
 from `~/vis/data`.
 
 1. Add the person to the Keefe group in MyMSI (external collaborators need a
@@ -98,7 +98,7 @@ and access. Set it up once, on Windows:
 
 ```bat
 cd C:\vis\data
-git clone https://github.com/TRUST-umn/steersight-data.git
+git clone https://github.com/steersight/steersight-data.git
 cd steersight-data
 .\sdata setup --shared
 ```

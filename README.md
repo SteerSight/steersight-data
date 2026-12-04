@@ -56,7 +56,7 @@ Python 3.9 or newer. On a Mac, `xcode-select --install` provides both.
 
 ```bash
 cd ~/vis/data
-git clone https://github.com/TRUST-umn/steersight-data.git
+git clone https://github.com/steersight/steersight-data.git
 cd steersight-data
 ./sdata setup
 ```

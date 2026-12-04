@@ -36,7 +36,7 @@ VENV_PYTHON = os.path.join(BIN, 'python.exe' if WINDOWS else 'python')
 VENV_DVC = os.path.join(BIN, 'dvc.exe' if WINDOWS else 'dvc')
 REQUIREMENTS = os.path.join(ROOT, 'tools', 'requirements.txt')
 # The bucket's access list names people, so it lives in a private repository,
-# TRUST-umn/steersight-admin, cloned next to this one.
+# steersight/steersight-admin, cloned next to this one.
 ACCESS_FILE = os.environ.get('SDATA_ACCESS_FILE') or os.path.join(
     os.path.dirname(ROOT), 'steersight-admin', 'access.txt')
 REMOTE = 'msi'
@@ -375,8 +375,8 @@ def read_access():
     readers, writers = set(), set()
     if not os.path.exists(ACCESS_FILE):
         fail('No access list at %s. It\'s in the private repository\n'
-             'TRUST-umn/steersight-admin; clone it next to this folder:\n'
-             '  git clone https://github.com/TRUST-umn/steersight-admin.git %s\n'
+             'steersight/steersight-admin; clone it next to this folder:\n'
+             '  git clone https://github.com/steersight/steersight-admin.git %s\n'
              '(or set SDATA_ACCESS_FILE to where access.txt is).'
              % (ACCESS_FILE, os.path.dirname(ACCESS_FILE)))
     with open(ACCESS_FILE) as f:
