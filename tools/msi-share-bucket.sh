@@ -13,12 +13,13 @@
 # script then narrows the policy to the actions DVC uses and applies it again.
 # The policy is a snapshot of the group, which is why it must be rerun.
 # The bucket's owner keeps full control through the bucket's ACL either way.
-set -euo pipefail
+set -eo pipefail
+module load cephtools   # before set -u: MSI's module command trips over it
+set -u
 
 BUCKET=steersight-data
 GROUP=${1:-dfk}
 
-module load cephtools
 cephtools bucketpolicy -b "$BUCKET" -p GROUP_READ_WRITE -g "$GROUP" >/dev/null
 
 DIR=/projects/standard/$GROUP/shared/cephtools/bucketpolicy
