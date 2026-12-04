@@ -130,7 +130,8 @@ otherwise others get a pointer to data that isn't in the bucket yet.
 causes:
 
 - **Your keys are wrong:** `./sdata setup --keys`.
-- **Your keys work but you have no access:** send Prof. Dan Keefe your MSI user name.
+- **Your keys work but you have no access:** ask Prof. Dan Keefe to add you to
+  the `dfk` group in MyMSI, or to re-share the bucket if you just joined it.
 - **`The config profile (steersight) could not be found`:** you haven't run
   `./sdata setup` on this computer account yet.
 - **`XAmzContentSHA256Mismatch`:** you ran `dvc` directly; use `./sdata`.

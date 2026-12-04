@@ -14,7 +14,6 @@ Linux, .\\sdata (sdata.cmd) in PowerShell or cmd on Windows.
     sdata add <source-folder> <destination-relative-to-steersight-data-root>
                              copy a folder in, track it and upload it, e.g.
                              sdata add ~/scans/ct_011 topbrain-2025/derived/cases/ct_011
-    sdata access [--apply]   (admin) show or apply the access list
 
 Everything it installs goes in .venv inside this repository (git ignores it).
 Your MSI keys go in your own account's ~/.aws/credentials, under the profile
@@ -22,10 +21,8 @@ Your MSI keys go in your own account's ~/.aws/credentials, under the profile
 on a lab computer, each with their own keys. For scripts, setup also takes
 the keys from SDATA_ACCESS_KEY and SDATA_SECRET_KEY.
 """
-import difflib
 import getpass
 import hashlib
-import json
 import os
 import re
 import shutil
@@ -39,16 +36,7 @@ BIN = os.path.join(VENV, 'Scripts' if WINDOWS else 'bin')
 VENV_PYTHON = os.path.join(BIN, 'python.exe' if WINDOWS else 'python')
 VENV_DVC = os.path.join(BIN, 'dvc.exe' if WINDOWS else 'dvc')
 REQUIREMENTS = os.path.join(ROOT, 'tools', 'requirements.txt')
-# The bucket's access list names people, so it lives in a private repository,
-# steersight/steersight-admin, cloned next to this one.
-ACCESS_FILE = os.environ.get('SDATA_ACCESS_FILE') or os.path.join(
-    os.path.dirname(ROOT), 'steersight-admin', 'access.txt')
 REMOTE = 'msi'
-
-# How a bucket policy names an MSI user. MSI's storage is Ceph, whose policies
-# name users as arn:aws:iam:::user/<user id>. Confirm with MSI that the user
-# id is the MSI user name (ADMIN.md, "To confirm with MSI").
-PRINCIPAL = 'arn:aws:iam:::user/{user}'
 
 # Amazon's S3 library (botocore 1.36 and later) adds a checksum to every
 # upload by default, which MSI's storage rejects (XAmzContentSHA256Mismatch).
@@ -305,7 +293,8 @@ def explain(err, bucket):
                     % (code, launcher()))
         if code in ('AccessDenied', '403', 'Forbidden'):
             return ('Your keys work, but you don\'t have access to the bucket %s yet. '
-                    'Send Prof. Dan Keefe your MSI user name and ask to be added.' % bucket)
+                    'Ask Prof. Dan Keefe to add you to the dfk group in MyMSI (or, if you\'re '
+                    'already in it, to re-share the bucket).' % bucket)
         if code in ('NoSuchBucket', '404', 'NotFound'):
             return 'The bucket %s doesn\'t exist. Tell Prof. Dan Keefe.' % bucket
         return 'MSI returned an error: %s' % code
@@ -370,96 +359,6 @@ def cmd_add(args):
             'cite it (see topbrain-2025/README.md).' % top)
 
 
-# --------------------------------------------------------------- access ----
-
-USER_RE = re.compile(r'^[a-z0-9][a-z0-9._-]*$')
-
-
-def read_access():
-    readers, writers = set(), set()
-    if not os.path.exists(ACCESS_FILE):
-        fail('No access list at %s. It\'s in the private repository\n'
-             'steersight/steersight-admin; clone it next to this folder:\n'
-             '  git clone https://github.com/steersight/steersight-admin.git %s\n'
-             '(or set SDATA_ACCESS_FILE to where access.txt is).'
-             % (ACCESS_FILE, os.path.dirname(ACCESS_FILE)))
-    with open(ACCESS_FILE) as f:
-        for n, line in enumerate(f, 1):
-            line = line.split('#', 1)[0].strip()
-            if not line:
-                continue
-            parts = line.split()
-            if len(parts) < 2 or parts[1] not in ('read', 'write') or not USER_RE.match(parts[0]):
-                fail('%s line %d: expected "<msi user name> read|write  # who"'
-                     % (ACCESS_FILE, n))
-            (writers if parts[1] == 'write' else readers).add(parts[0])
-    return readers, writers
-
-
-def build_policy(bucket, readers, writers):
-    arns = lambda users: sorted(PRINCIPAL.format(user=u) for u in users)
-    everyone = readers | writers
-    statements = []
-    if everyone:
-        statements += [
-            {'Sid': 'ProjectList', 'Effect': 'Allow',
-             'Principal': {'AWS': arns(everyone)},
-             'Action': ['s3:ListBucket'], 'Resource': ['arn:aws:s3:::' + bucket]},
-            {'Sid': 'ProjectRead', 'Effect': 'Allow',
-             'Principal': {'AWS': arns(everyone)},
-             'Action': ['s3:GetObject'], 'Resource': ['arn:aws:s3:::%s/*' % bucket]}]
-    if writers:
-        statements.append(
-            {'Sid': 'ProjectWrite', 'Effect': 'Allow',
-             'Principal': {'AWS': arns(writers)},
-             'Action': ['s3:PutObject'], 'Resource': ['arn:aws:s3:::%s/*' % bucket]})
-    return {'Version': '2012-10-17', 'Statement': statements}
-
-
-def cmd_access(args):
-    rerun_in_venv()
-    from botocore.exceptions import ClientError
-    readers, writers = read_access()
-    client, bucket, _ = s3_client()
-    want = build_policy(bucket, readers, writers)
-    try:
-        have = json.loads(client.get_bucket_policy(Bucket=bucket)['Policy'])
-    except ClientError as err:
-        if err.response.get('Error', {}).get('Code') != 'NoSuchBucketPolicy':
-            fail('Reading the current policy failed. ' + explain(err, bucket))
-        have = None
-    show = lambda p: json.dumps(p, indent=2, sort_keys=True).splitlines()
-    say('%d people can read, %d of them can also upload (%s).'
-        % (len(readers | writers), len(writers), ACCESS_FILE))
-    if have is not None and show(have) == show(want):
-        say('The bucket policy already matches. Nothing to do.')
-        return
-    say('\nChanges to the bucket policy:')
-    for line in difflib.unified_diff(show(have) if have else [], show(want),
-                                     'current', 'access.txt', lineterm=''):
-        say('  ' + line)
-    if '--apply' not in args:
-        say('\nNothing changed yet. To apply:  %s access --apply' % launcher())
-        return
-    if not want['Statement']:
-        client.delete_bucket_policy(Bucket=bucket)
-    else:
-        try:
-            client.put_bucket_policy(Bucket=bucket, Policy=json.dumps(want))
-        except ClientError as err:
-            fail('Applying the policy failed. ' + explain(err, bucket) +
-                 '\n(Only the bucket\'s owner can change its policy.)')
-    say('\nApplied.')
-    where = os.path.dirname(ACCESS_FILE)
-    git = lambda *a: subprocess.run(['git', '-C', where, *a], capture_output=True, text=True).stdout.strip()
-    if git('status', '--porcelain', '--', 'access.txt'):
-        say('Now commit and push access.txt in %s, so the record matches the bucket.' % where)
-    elif git('log', '--oneline', '@{u}..HEAD', '--', 'access.txt'):
-        say('Now push your commit of access.txt in %s, so the record matches.' % where)
-    else:
-        say('access.txt is already committed and pushed, so the record matches.')
-
-
 # ----------------------------------------------------------------- main ----
 
 def main():
@@ -468,7 +367,7 @@ def main():
         say(__doc__.split('\n', 2)[2].strip().replace('    sdata ', '    ' + launcher() + ' '))
         return
     cmd, rest = args[0], args[1:]
-    commands = {'setup': cmd_setup, 'check': cmd_check, 'add': cmd_add, 'access': cmd_access}
+    commands = {'setup': cmd_setup, 'check': cmd_check, 'add': cmd_add}
     if cmd in commands:
         commands[cmd](rest)
     else:  # anything else is a DVC command: pull, push, status, ...

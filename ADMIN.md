@@ -15,7 +15,10 @@ it, not to the group.
   December 2026; the old `steerwise-data` bucket was removed).
 - **GitHub:** this repository is public, in the project's GitHub org,
   `steersight` (called TRUST-umn until December 2026; GitHub redirects the
-  old URLs). The access list is in the private `steersight/steersight-admin`.
+  old URLs).
+- **Access:** everyone in the `dfk` MSI group can list, download and upload;
+  only the owner can delete. MyMSI's member list is the record of who has
+  access ("Giving people access").
 - **Versioning:** by this git repository and DVC, not by S3 bucket
   versioning.
 
@@ -27,9 +30,9 @@ Record the answers here when you have them.
       (December 2026).
 - [x] Whether `s3.msi.umn.edu` is reachable off campus without the UMN VPN:
       **yes** (December 2026, from an off-campus cloud machine).
-- [ ] How a bucket policy names another MSI user. `./sdata access` assumes
-      Ceph's form, `arn:aws:iam:::user/<MSI user name>` (`PRINCIPAL` in
-      `tools/sdata.py`); confirm, or get the right form, and change it there.
+- [x] How a bucket policy names another MSI user: by Tier 2 user ID,
+      `arn:aws:iam:::user/uid=<number>` (`s3info -u <internet id>` shows it).
+      `cephtools bucketpolicy` looks these up for a whole group (December 2026).
 - [ ] Whether a project-level group (rather than one PI's group) is
       available for multi-PI work.
 
@@ -58,36 +61,39 @@ s3cmd rb --recursive s3://steerwise-data
 
 ## Giving people access
 
-MSI's S3 storage has no notion of a group: access is granted per MSI user,
-through the bucket's policy. `access.txt` in the private repository
-[steersight/steersight-admin](https://github.com/steersight/steersight-admin)
-is the list of who has access (it's private because it names people), and
-`./sdata access` turns it into the policy. Clone that repository next to
-this one once: `git clone https://github.com/steersight/steersight-admin.git`
-from `~/vis/data`.
+Access follows the `dfk` group in MyMSI: everyone in the group can list,
+download and upload, and nobody but the owner can delete. MSI's S3 storage
+has no notion of a group, though. A bucket policy has to list each person by
+their internal Tier 2 user ID (`uid=…`, not their Internet ID), and it's a
+snapshot: people who join later aren't covered until you apply it again.
+`tools/msi-share-bucket.sh` does that in one step.
 
-1. Add the person to the Keefe group in MyMSI (external collaborators need a
-   POI account first; the sponsoring PI renews accounts yearly).
-2. Add a line to `access.txt` in `steersight-admin`: their MSI user name,
-   `read` or `write`, and who they are.
-3. On a computer where you've run `./sdata setup` with your own keys (only
-   the bucket's owner can change the policy):
+To add people:
+
+1. Add them to the `dfk` group in MyMSI (external collaborators need a POI
+   account first; the sponsoring PI renews accounts yearly). Wait until they
+   accept the invitation; pending invitees can't be added to the policy.
+2. On an MSI login node, as the bucket's owner:
 
    ```bash
-   ./sdata access            # shows what would change
-   ./sdata access --apply
+   git clone https://github.com/steersight/steersight-data.git ~/steersight-data   # once
+   cd ~/steersight-data && git pull
+   bash tools/msi-share-bucket.sh
    ```
 
-4. Commit and push `access.txt` in `steersight-admin`. This repository is
-   public, so they can clone it without a GitHub account in the org.
-5. Ask them to run `./sdata setup`; its last step tests their access.
+   It prints how many people now have access and the policy in force.
+3. Ask them to run `./sdata setup`; its last step tests their access.
 
-To remove someone, delete their line and repeat steps 3 and 4. Data they
-uploaded stay in the bucket: DVC stores data by content, not by uploader.
+To remove someone, remove them from the group in MyMSI and run the script
+again. Data they uploaded stay in the bucket: DVC stores data by content,
+not by uploader.
 
-The first time you apply a policy, ask one reader to run `./sdata check`
-right after. If they get "no access", MSI names users differently from what
-`PRINCIPAL` assumes (see "To confirm with MSI" above).
+The script uses MSI's `cephtools bucketpolicy -p GROUP_READ_WRITE -g dfk`,
+which grants every action (`s3:*`, including deleting data and changing the
+bucket's policy), then narrows the policy to listing, downloading and
+uploading. With no bucket versioning, a deletion is permanent, so keep
+deleting to the owner: to reclaim space, the owner runs `./sdata gc --cloud`
+after agreeing on which history to keep (see "Disk use").
 
 ## A shared folder on a lab computer
 
