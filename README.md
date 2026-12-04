@@ -61,7 +61,7 @@ one case without the rest.
 4. **Clone this repository** into the lab's data folder:
 
    ```bash
-   git clone https://github.com/ivlab/steersight-data.git ~/vis/data/steersight
+   git clone https://github.com/TRUST-umn/steersight-data.git ~/vis/data/steersight
    cd ~/vis/data/steersight
    ```
 

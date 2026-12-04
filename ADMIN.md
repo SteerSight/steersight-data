@@ -13,6 +13,9 @@ it, not to the group.
   `https://s3.msi.umn.edu`, created and owned by the PI's account. (December
   2026: not created yet. A `steerwise-data` bucket from before the rename
   exists; see "Creating the bucket" for moving it.)
+- **GitHub:** this repository lives in the project's GitHub org, TRUST-umn
+  (proposed to be renamed `steersight`; GitHub redirects the old URLs after a
+  rename). Grant access through the org's teams.
 - **Versioning:** by this git repository and DVC, not by S3 bucket
   versioning.
 
@@ -77,7 +80,7 @@ join or leave.
 1. Add them to the Keefe group in MyMSI (external collaborators need a POI
    account first). Accounts are renewed yearly by the sponsoring PI.
 2. Add their MSI user name to the bucket policy and apply it.
-3. Give them access to `ivlab/steersight-data` on GitHub.
+3. Give them access to `TRUST-umn/steersight-data` on GitHub.
 
 ## Removing a person
 
