@@ -64,7 +64,7 @@ git checkout <commit>
 
 ## Who can do what
 
-| Action | Anyone | dfk group | Owner |
+| Action | Anyone | dfk group | Prof. Dan Keefe |
 |---|---|---|---|
 | Read this repository | yes | yes | yes |
 | Download data | no | yes | yes |
@@ -73,7 +73,8 @@ git checkout <commit>
 | Delete data | no | no | yes |
 
 Pushing to GitHub needs membership in the `steersight` GitHub org. The bucket
-has no versioning, so deleting is kept to the owner.
+has no versioning, so deleting is kept to Prof. Dan Keefe, who owns the
+bucket (it was created from his MSI account) and the GitHub org.
 
 ## In code and on lab computers
 
@@ -98,7 +99,8 @@ work in your own clone.
 
 ## Upkeep
 
-**When the group changes in MyMSI**, the owner reruns, on an MSI login node:
+**When the group changes in MyMSI**, Prof. Dan Keefe reruns, on an MSI login
+node:
 
 ```bash
 bash -l tools/msi-share-bucket.sh
@@ -107,7 +109,7 @@ bash -l tools/msi-share-bucket.sh
 The bucket's access list is a snapshot of the group, so people who join
 aren't covered until it runs again.
 
-**Reclaiming space** is rare: the owner runs `./sdata gc --cloud`, and only
+**Reclaiming space** is rare: Prof. Dan Keefe runs `./sdata gc --cloud`, and only
 after agreeing which history to keep.
 
 Full details are in the [README](README.md) and [ADMIN.md](ADMIN.md).
