@@ -62,7 +62,7 @@ cd steersight-data
 ```
 
 On Windows, clone into your `vis\data` folder (for example `C:\vis\data`)
-and run `sdata setup` instead. On a lab computer where the folder is already
+and run `.\sdata setup` instead (PowerShell and cmd both need the `.\`). On a lab computer where the folder is already
 there, skip the clone: just `cd` into it and run setup.
 
 Setup installs DVC into `.venv` inside the folder, asks for your MSI S3 keys
@@ -75,7 +75,7 @@ MSI's storage works off campus without the UMN VPN.
 
 ## Everyday use
 
-`./sdata` (`sdata` on Windows) runs DVC with the settings MSI needs, so use it
+`./sdata` (`.\sdata` on Windows) runs DVC with the settings MSI needs, so use it
 wherever DVC's documentation says `dvc`.
 
 **Download what you need.** Name the folders; leaving the names out downloads

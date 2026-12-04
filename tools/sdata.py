@@ -2,7 +2,7 @@
 """sdata: set up and use the SteerSight data repository.
 
 Run it through the launchers at the repository root: ./sdata on macOS and
-Linux, sdata.cmd (just `sdata` in a terminal there) on Windows.
+Linux, .\\sdata (sdata.cmd) in PowerShell or cmd on Windows.
 
     sdata setup              one-time setup: Python environment, MSI keys, test
     sdata setup --keys       enter new MSI keys
@@ -80,7 +80,7 @@ def dvc(*args, capture=False, cwd=None):
 
 
 def launcher():
-    return 'sdata' if WINDOWS else './sdata'
+    return '.\\sdata' if WINDOWS else './sdata'  # PowerShell won't run it bare
 
 
 def in_venv():

@@ -94,18 +94,20 @@ right after. If they get "no access", MSI names users differently from what
 Several people can share one checkout, for example `C:\vis\data\steersight-data`
 on a lab computer. Each person's MSI keys live in their own computer account
 (`~/.aws/credentials`), not in the folder, so everyone uses their own keys
-and access. Set it up once, from an administrator terminal on Windows:
+and access. Set it up once, on Windows:
 
 ```bat
 cd C:\vis\data
 git clone https://github.com/TRUST-umn/steersight-data.git
 cd steersight-data
-sdata setup --shared
+.\sdata setup --shared
 ```
 
 `--shared` gives every account on the computer write access to the folder
 (on Linux it makes DVC's cache group-writable, and says which group commands
-to run). Then each person logs in as themselves and runs `sdata setup` in the
+to run). Run it from the account that cloned the folder; that needs no
+administrator terminal, which only a folder owned by another account does.
+Then each person logs in as themselves and runs `.\sdata setup` in the
 folder; that trusts the folder for their git (it was created by another
 account) and saves their keys. The Python environment in `.venv` is shared,
 so later setups take seconds.
