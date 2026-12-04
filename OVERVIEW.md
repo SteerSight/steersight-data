@@ -107,16 +107,5 @@ aren't covered until it runs again.
 **Reclaiming space** is rare: the owner runs `./sdata gc --cloud`, and only
 after agreeing which history to keep.
 
-## Still to do
-
-- [ ] First testers set up and pull case 008, to confirm access works for
-      people other than the owner.
-- [ ] Move the other datasets in. So far only TopBrain case 008 is here;
-      TopCoW, the phantoms and the head and neck atlas are planned.
-- [ ] Merge the SurgicalTwin data lookup, so everyone's code finds the new
-      folder.
-- [ ] Invite people who'll add data to the GitHub org.
-- [ ] Retire the Google Drive copies once everyone is using the new setup.
-
 Full details are in the [README](README.md) and [ADMIN.md](ADMIN.md).
 Questions: Prof. Dan Keefe.
