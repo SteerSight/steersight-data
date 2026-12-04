@@ -17,7 +17,7 @@ it, not to the group.
   `steersight` (called TRUST-umn until December 2026; GitHub redirects the
   old URLs).
 - **Access:** everyone in the `dfk` MSI group can list, download and upload;
-  only the owner can delete. MyMSI's member list is the record of who has
+  only the owner, Prof. Dan Keefe, can delete. MyMSI's member list is the record of who has
   access ("Giving people access").
 - **Versioning:** by this git repository and DVC, not by S3 bucket
   versioning.
@@ -62,7 +62,7 @@ s3cmd rb --recursive s3://steerwise-data
 ## Giving people access
 
 Access follows the `dfk` group in MyMSI: everyone in the group can list,
-download and upload, and nobody but the owner can delete. MSI's S3 storage
+download and upload, and nobody but Prof. Dan Keefe can delete. MSI's S3 storage
 has no notion of a group, though. A bucket policy has to list each person by
 their internal Tier 2 user ID (`uid=…`, not their Internet ID), and it's a
 snapshot: people who join later aren't covered until you apply it again.
@@ -73,7 +73,7 @@ To add people:
 1. Add them to the `dfk` group in MyMSI (external collaborators need a POI
    account first; the sponsoring PI renews accounts yearly). Wait until they
    accept the invitation; pending invitees can't be added to the policy.
-2. On an MSI login node, as the bucket's owner:
+2. On an MSI login node, as Prof. Dan Keefe (the bucket's owner):
 
    ```bash
    git clone https://github.com/steersight/steersight-data.git ~/steersight-data   # once
@@ -92,7 +92,7 @@ The script uses MSI's `cephtools bucketpolicy -p GROUP_READ_WRITE -g dfk`,
 which grants every action (`s3:*`, including deleting data and changing the
 bucket's policy), then narrows the policy to listing, downloading and
 uploading. With no bucket versioning, a deletion is permanent, so keep
-deleting to the owner: to reclaim space, the owner runs `./sdata gc --cloud`
+deleting to Prof. Dan Keefe: to reclaim space, he runs `./sdata gc --cloud`
 after agreeing on which history to keep (see "Disk use").
 
 ## A shared folder on a lab computer

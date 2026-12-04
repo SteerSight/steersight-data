@@ -8,6 +8,7 @@ Linux, .\\sdata (sdata.cmd) in PowerShell or cmd on Windows.
     sdata setup --keys       enter new MSI keys
     sdata setup --shared     (once per lab computer) let every account use this folder
     sdata check              test the connection to the bucket
+    sdata ls [folder]        list the datasets, their sizes and which you've downloaded
     sdata pull <dataset-folder-in-repo> ...
                              download folders, e.g. topbrain-2025/derived/cases/ct_008
                              (any command not listed here goes to DVC)
@@ -316,6 +317,52 @@ def cmd_check(args):
         say('  %s pull topbrain-2025/derived/cases/ct_008' % launcher())
 
 
+# ------------------------------------------------------------------- ls ----
+
+def human_size(n):
+    for unit in ('B', 'KB', 'MB', 'GB', 'TB'):
+        if n < 1000 or unit == 'TB':
+            return ('%d %s' if unit == 'B' else '%.1f %s') % (n, unit)
+        n /= 1000.0
+
+
+def tracked():
+    """Yields (path, size, nfiles) for each .dvc pointer file in the repository,
+    read from git's copy, so it needs no network and no download."""
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith('.'))
+        for name in sorted(filenames):
+            if not name.endswith('.dvc'):
+                continue
+            text = open(os.path.join(dirpath, name), encoding='utf-8').read()
+            size = re.search(r'^\s*size:\s*(\d+)', text, re.M)
+            nfiles = re.search(r'^\s*nfiles:\s*(\d+)', text, re.M)
+            path = os.path.relpath(os.path.join(dirpath, name[:-4]), ROOT)
+            yield (path.replace(os.sep, '/'), int(size.group(1)) if size else 0,
+                   int(nfiles.group(1)) if nfiles else 1)
+
+
+def cmd_ls(args):
+    prefix = args[0].replace('\\', '/').strip('/') if args else ''
+    rows = [r for r in tracked()
+            if not prefix or r[0] == prefix or r[0].startswith(prefix + '/')]
+    if not rows:
+        fail('Nothing tracked%s. Run "git pull" to get the latest list.'
+             % (' under ' + prefix if prefix else ''))
+    width = max(len(r[0]) for r in rows)
+    total = 0
+    for path, size, nfiles in rows:
+        here = os.path.exists(os.path.join(ROOT, *path.split('/')))
+        total += size
+        say(('%-*s  %9s  %5d file%s  %s' % (width, path, human_size(size), nfiles,
+                                           ' ' if nfiles == 1 else 's',
+                                           'downloaded' if here else '')).rstrip())
+    say()
+    say('%d folder%s, %s in all. Download one with:  %s pull <folder>'
+        % (len(rows), '' if len(rows) == 1 else 's', human_size(total), launcher()))
+    say('Each dataset\'s README.md says what it is and how to cite it.')
+
+
 # ------------------------------------------------------------------ add ----
 
 def cmd_add(args):
@@ -367,7 +414,8 @@ def main():
         say(__doc__.split('\n', 2)[2].strip().replace('    sdata ', '    ' + launcher() + ' '))
         return
     cmd, rest = args[0], args[1:]
-    commands = {'setup': cmd_setup, 'check': cmd_check, 'add': cmd_add}
+    commands = {'setup': cmd_setup, 'check': cmd_check, 'ls': cmd_ls,
+                'add': cmd_add}
     if cmd in commands:
         commands[cmd](rest)
     else:  # anything else is a DVC command: pull, push, status, ...

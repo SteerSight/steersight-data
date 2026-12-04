@@ -2,8 +2,9 @@
 # Shares s3://steersight-data with everyone in an MSI group: they can list,
 # download and upload, but not delete or change the bucket's settings.
 #
-# Run it on an MSI login node, as the bucket's owner, whenever the group's
-# membership changes in MyMSI (someone accepts an invitation, joins or leaves):
+# Run it on an MSI login node, as the bucket's owner (Prof. Dan Keefe),
+# whenever the group's membership changes in MyMSI (someone accepts an
+# invitation, joins or leaves):
 #
 #     bash -l tools/msi-share-bucket.sh            # the dfk group
 #     bash -l tools/msi-share-bucket.sh <group>    # another group

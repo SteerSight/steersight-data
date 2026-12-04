@@ -83,6 +83,11 @@ MSI's storage works off campus without the UMN VPN.
 `./sdata` (`.\sdata` on Windows) runs DVC with the settings MSI needs, so use it
 wherever DVC's documentation says `dvc`.
 
+**See what's there.** `./sdata ls` lists every dataset folder in your
+checkout, with its size and whether you've downloaded it; `./sdata ls
+topbrain-2025` narrows it to one dataset. It reads the `.dvc` files, so it
+needs no connection to MSI (run `git pull` first for the latest list).
+
 **Download what you need.** Name the folders; leaving the names out downloads
 everything, which is large:
 
@@ -148,7 +153,7 @@ causes:
 uploads cached files to the bucket, named by hash. `dvc pull` reads the
 `.dvc` files in your checkout and downloads only the hashes you lack. The
 bucket's contents are therefore not browsable by name; browse this
-repository instead. See DVC's
+repository or run `./sdata ls` instead. See DVC's
 [getting started guide](https://dvc.org/doc/start/data-management/data-versioning)
 for more.
 

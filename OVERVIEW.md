@@ -38,10 +38,16 @@ flowchart LR
 
 ## Everyday use
 
+**See what's there.** `./sdata ls` lists every dataset folder, its size and
+whether you've downloaded it, with no download needed. You can also browse
+this repository on GitHub: each `.dvc` file stands for one folder of data,
+and each dataset's README says what it is.
+
 **Download what you need.** Only the folders you name come down:
 
 ```bash
 git pull
+./sdata ls
 ./sdata pull topbrain-2025/derived/cases/ct_008
 ```
 
@@ -109,8 +115,8 @@ bash -l tools/msi-share-bucket.sh
 The bucket's access list is a snapshot of the group, so people who join
 aren't covered until it runs again.
 
-**Reclaiming space** is rare: Prof. Dan Keefe runs `./sdata gc --cloud`, and only
-after agreeing which history to keep.
+**Reclaiming space** is rare: Prof. Dan Keefe runs `./sdata gc --cloud`, and
+only after agreeing which history to keep.
 
 Full details are in the [README](README.md) and [ADMIN.md](ADMIN.md).
 Questions: Prof. Dan Keefe.
