@@ -5,8 +5,8 @@
 # Run it on an MSI login node, as the bucket's owner, whenever the group's
 # membership changes in MyMSI (someone accepts an invitation, joins or leaves):
 #
-#     bash tools/msi-share-bucket.sh            # the dfk group
-#     bash tools/msi-share-bucket.sh <group>    # another group
+#     bash -l tools/msi-share-bucket.sh            # the dfk group
+#     bash -l tools/msi-share-bucket.sh <group>    # another group
 #
 # How: MSI's cephtools turns the group's current members into the internal
 # Tier 2 user IDs a bucket policy needs. It grants every action (s3:*), so this

@@ -78,7 +78,7 @@ To add people:
    ```bash
    git clone https://github.com/steersight/steersight-data.git ~/steersight-data   # once
    cd ~/steersight-data && git pull
-   bash tools/msi-share-bucket.sh
+   bash -l tools/msi-share-bucket.sh
    ```
 
    It prints how many people now have access and the policy in force.
