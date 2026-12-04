@@ -8,8 +8,12 @@ Linux, .\\sdata (sdata.cmd) in PowerShell or cmd on Windows.
     sdata setup --keys       enter new MSI keys
     sdata setup --shared     (once per lab computer) let every account use this folder
     sdata check              test the connection to the bucket
-    sdata pull <folder>...   download folders (any other command goes to DVC)
-    sdata add <from> <to>    copy a folder in, track it and upload it
+    sdata pull <dataset-folder-in-repo> ...
+                             download folders, e.g. topbrain-2025/derived/cases/ct_008
+                             (any command not listed here goes to DVC)
+    sdata add <source-folder> <destination-relative-to-steersight-data-root>
+                             copy a folder in, track it and upload it, e.g.
+                             sdata add ~/scans/ct_011 topbrain-2025/derived/cases/ct_011
     sdata access [--apply]   (admin) show or apply the access list
 
 Everything it installs goes in .venv inside this repository (git ignores it).
@@ -327,7 +331,7 @@ def cmd_check(args):
 
 def cmd_add(args):
     if len(args) != 2:
-        fail('Usage: %s add <folder to copy in> <where, inside this repository>\n'
+        fail('Usage: %s add <source-folder> <destination-relative-to-steersight-data-root>\n'
              'Example: %s add ~/scans/ct_011 topbrain-2025/derived/cases/ct_011'
              % (launcher(), launcher()))
     src = os.path.abspath(os.path.expanduser(args[0]))

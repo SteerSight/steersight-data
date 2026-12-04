@@ -104,12 +104,20 @@ You need write access (ask Prof. Dan Keefe). One command copies a folder in, tra
 and uploads it, then prints the git commands to finish:
 
 ```bash
+./sdata add <source-folder> <destination-relative-to-steersight-data-root>
+```
+
+`<source-folder>` is the folder on your computer. The destination is where it
+goes inside this repository, following the layout above. For example:
+
+```bash
 ./sdata add ~/scans/ct_011 topbrain-2025/derived/cases/ct_011
 ```
 
 It asks you to confirm the data contain no PHI first. To change a folder
 that's already tracked, edit its files, then run
-`./sdata add <folder> <folder>` with the same path twice.
+`./sdata add <dataset-folder-in-repo> <dataset-folder-in-repo>`, with the
+same path twice.
 
 Describe in the commit message, or in the dataset's `README.md`, how the data
 were made (which script, which version of the code), so a later reader can
