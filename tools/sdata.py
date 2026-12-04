@@ -436,7 +436,14 @@ def cmd_access(args):
         except ClientError as err:
             fail('Applying the policy failed. ' + explain(err, bucket) +
                  '\n(Only the bucket\'s owner can change its policy.)')
-    say('\nApplied. Commit admin/access.txt so the record matches the bucket.')
+    say('\nApplied.')
+    git = lambda *a: subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True).stdout.strip()
+    if git('status', '--porcelain', '--', 'admin/access.txt'):
+        say('Now commit and push admin/access.txt, so the record matches the bucket.')
+    elif git('log', '--oneline', '@{u}..HEAD', '--', 'admin/access.txt'):
+        say('Now push your commit of admin/access.txt, so the record matches the bucket.')
+    else:
+        say('admin/access.txt is already committed and pushed, so the record matches.')
 
 
 # ----------------------------------------------------------------- main ----
