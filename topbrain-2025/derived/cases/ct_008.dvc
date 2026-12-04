@@ -1,0 +1,6 @@
+outs:
+- md5: 8d9b15887c9d43cf17d4e9f7e957312a.dir
+  size: 21465901
+  nfiles: 4
+  hash: md5
+  path: ct_008
