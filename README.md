@@ -147,8 +147,7 @@ goes inside this repository, following the layout above. For example:
 ./sdata add ~/scans/ct_011 topbrain-2025/derived/cases/ct_011
 ```
 
-It asks you to confirm the data contain no PHI first. To change a folder
-that's already tracked, edit its files, then run
+To change a folder that's already tracked, edit its files, then run
 `./sdata add <dataset-folder-in-repo> <dataset-folder-in-repo>`, with the
 same path twice.
 
