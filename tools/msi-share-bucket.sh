@@ -7,8 +7,13 @@
 # whenever the group's membership changes in MyMSI (someone accepts an
 # invitation, joins or leaves):
 #
-#     bash -l tools/msi-share-bucket.sh            # the dfk group
-#     bash -l tools/msi-share-bucket.sh <group>    # another group
+#     bash -l tools/msi-share-bucket.sh                     # the dfk group
+#     bash -l tools/msi-share-bucket.sh <group>             # another group
+#     bash -l tools/msi-share-bucket.sh dfk <bucket>        # another bucket
+#
+# The bucket defaults to the one this repository's .dvc/config names. Naming
+# one lets either repository's copy share the other's bucket, e.g. from the
+# public steersight-data clone: bash -l tools/msi-share-bucket.sh dfk ivlab-vis-data
 #
 # How: MSI's cephtools turns the group's current members into the internal
 # Tier 2 user IDs a bucket policy needs. It grants every action (s3:*), so this
@@ -19,9 +24,9 @@ set -eo pipefail
 module load cephtools   # before set -u: MSI's module command trips over it
 set -u
 
-# The bucket is the one this repository's .dvc/config names.
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-BUCKET=$(sed -n 's|^[[:space:]]*url[[:space:]]*=[[:space:]]*s3://\([^/[:space:]]*\).*|\1|p' "$HERE/.dvc/config")
+BUCKET=${2:-}
+[ -n "$BUCKET" ] || BUCKET=$(sed -n 's|^[[:space:]]*url[[:space:]]*=[[:space:]]*s3://\([^/[:space:]]*\).*|\1|p' "$HERE/.dvc/config")
 GROUP=${1:-dfk}
 if [ -z "$BUCKET" ]; then
     echo "No s3:// url in $HERE/.dvc/config." >&2
