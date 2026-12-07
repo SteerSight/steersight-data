@@ -1,5 +1,5 @@
 @echo off
-rem Runs tools\sdata.py, the SteerSight data helper. Start with: sdata setup
+rem Runs tools\sdata.py, the lab data helper. Start with: sdata setup
 setlocal
 set "ROOT=%~dp0"
 if exist "%ROOT%.venv\Scripts\python.exe" goto venv

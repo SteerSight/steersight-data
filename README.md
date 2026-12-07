@@ -83,6 +83,9 @@ provides both), and three steps:
 
 Clone into your machine's vis folder: `/vis/data` on Linux lab computers,
 `C:\vis\data` on Windows ones, or wherever you keep it on your own laptop.
+That folder is itself the lab's data repository,
+[ivlab/vis-data](https://github.com/ivlab/vis-data) (private, for lab
+members), which ignores this clone inside it.
 On Windows, run `.\sdata setup` (PowerShell and cmd both need the `.\`). On
 a lab computer where the folder is already there, skip the clone: just `cd`
 into it and run setup.
@@ -90,7 +93,8 @@ into it and run setup.
 Setup installs DVC into `.venv` inside the folder, asks for your MSI S3 keys
 (from step 2), and tests the connection. Your keys are
 saved for your own computer account only (in `~/.aws/credentials`, profile
-`steersight`), never in this folder or on GitHub. Run it again any time;
+`msi`, shared with the lab's other data repositories), never in this folder
+or on GitHub. Run it again any time;
 `./sdata setup --keys` enters new keys, and `./sdata check` just tests.
 
 MSI's storage works off campus without the UMN VPN.
@@ -192,8 +196,9 @@ causes:
 - **Your keys are wrong:** `./sdata setup --keys`.
 - **Your keys work but you have no access:** ask Prof. Dan Keefe to add you to
   the `dfk` group in MyMSI, or to re-share the bucket if you just joined it.
-- **`The config profile (steersight) could not be found`:** you haven't run
-  `./sdata setup` on this computer account yet.
+- **`The config profile (msi) could not be found`:** you haven't run
+  `./sdata setup` on this computer account yet. (Keys saved by an older
+  setup under the profile `steersight` are copied to `msi` automatically.)
 - **`XAmzContentSHA256Mismatch`:** you ran `dvc` directly; use `./sdata`.
 
 ## How it works, briefly
@@ -225,5 +230,8 @@ that created it, so it stays with Prof. Dan Keefe, not a student.
 **Reclaiming space.** Old versions stay in the bucket so every commit can be
 checked out. Rarely, and only after agreeing which history to keep, Prof. Dan
 Keefe runs `./sdata gc --cloud` (see `./sdata gc --help`).
+
+`tools/sdata.py` and `tools/msi-share-bucket.sh` are the same files as in
+ivlab/vis-data; change them in both.
 
 Questions: Prof. Dan Keefe.

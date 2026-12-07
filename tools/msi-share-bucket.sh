@@ -1,6 +1,7 @@
 #!/bin/bash -l
-# Shares s3://steersight-data with everyone in an MSI group: they can list,
-# download and upload, but not delete or change the bucket's settings.
+# Shares this repository's bucket (the s3:// url in .dvc/config) with everyone
+# in an MSI group: they can list, download and upload, but not delete or
+# change the bucket's settings.
 #
 # Run it on an MSI login node, as the bucket's owner (Prof. Dan Keefe),
 # whenever the group's membership changes in MyMSI (someone accepts an
@@ -18,8 +19,15 @@ set -eo pipefail
 module load cephtools   # before set -u: MSI's module command trips over it
 set -u
 
-BUCKET=steersight-data
+# The bucket is the one this repository's .dvc/config names.
+HERE=$(cd "$(dirname "$0")/.." && pwd)
+BUCKET=$(sed -n 's|^[[:space:]]*url[[:space:]]*=[[:space:]]*s3://\([^/[:space:]]*\).*|\1|p' "$HERE/.dvc/config")
 GROUP=${1:-dfk}
+if [ -z "$BUCKET" ]; then
+    echo "No s3:// url in $HERE/.dvc/config." >&2
+    exit 1
+fi
+echo "Sharing s3://$BUCKET with the $GROUP group ..."
 
 cephtools bucketpolicy -b "$BUCKET" -p GROUP_READ_WRITE -g "$GROUP" >/dev/null
 

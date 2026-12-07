@@ -4,4 +4,4 @@
 ['remote "msi"']
     url = s3://steersight-data
     endpointurl = https://s3.msi.umn.edu
-    profile = steersight
+    profile = msi

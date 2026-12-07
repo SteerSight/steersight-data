@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""sdata: set up and use the SteerSight data repository.
+"""sdata: set up and use a lab data repository (DVC + MSI Tier 2 storage).
 
-Run it through the launchers at the repository root: ./sdata on macOS and
-Linux, .\\sdata (sdata.cmd) in PowerShell or cmd on Windows.
+The same file serves ivlab/vis-data and steersight/steersight-data; each
+repository's .dvc/config names its bucket. Run it through the launchers at
+the repository root: ./sdata on macOS and Linux, .\\sdata (sdata.cmd) in
+PowerShell or cmd on Windows.
 
     sdata setup              one-time setup: Python environment, MSI keys, test
     sdata setup --keys       enter new MSI keys
@@ -10,17 +12,18 @@ Linux, .\\sdata (sdata.cmd) in PowerShell or cmd on Windows.
     sdata check              test the connection to the bucket
     sdata ls [folder]        list the datasets, their sizes and which you've downloaded
     sdata pull <dataset-folder-in-repo> ...
-                             download folders, e.g. topbrain-2025/derived/cases/ct_008
+                             download folders listed by "sdata ls"
                              (any command not listed here goes to DVC)
-    sdata add <source-folder> <destination-relative-to-steersight-data-root>
+    sdata add <source-folder> <destination-relative-to-repo-root>
                              copy a folder in, track it and upload it, e.g.
-                             sdata add ~/scans/ct_011 topbrain-2025/derived/cases/ct_011
+                             sdata add ~/Downloads/brain-atlas brain-atlas-2024/raw
 
 Everything it installs goes in .venv inside this repository (git ignores it).
 Your MSI keys go in your own account's ~/.aws/credentials, under the profile
-"steersight", never in this folder, so several people can share one checkout
-on a lab computer, each with their own keys. For scripts, setup also takes
-the keys from SDATA_ACCESS_KEY and SDATA_SECRET_KEY.
+"msi" (shared by every lab data repository), never in this folder, so several
+people can share one checkout on a lab computer, each with their own keys.
+For scripts, setup also takes the keys from SDATA_ACCESS_KEY and
+SDATA_SECRET_KEY.
 """
 import getpass
 import hashlib
@@ -38,6 +41,8 @@ VENV_PYTHON = os.path.join(BIN, 'python.exe' if WINDOWS else 'python')
 VENV_DVC = os.path.join(BIN, 'dvc.exe' if WINDOWS else 'dvc')
 REQUIREMENTS = os.path.join(ROOT, 'tools', 'requirements.txt')
 REMOTE = 'msi'
+PROFILE = 'msi'          # the AWS profile; .dvc/config names it too
+OLD_PROFILES = ('steersight',)
 
 # Amazon's S3 library (botocore 1.36 and later) adds a checksum to every
 # upload by default, which MSI's storage rejects (XAmzContentSHA256Mismatch).
@@ -126,6 +131,13 @@ def get_config(name, level=None):
     return r.stdout.strip() if r.returncode == 0 else ''
 
 
+def bucket_url():
+    """The remote's URL, read straight from .dvc/config (no DVC needed)."""
+    with open(os.path.join(ROOT, '.dvc', 'config')) as f:
+        m = re.search(r'^\s*url\s*=\s*(\S+)', f.read(), re.M)
+    return m.group(1) if m else '(no remote in .dvc/config)'
+
+
 def aws_files():
     home = os.path.expanduser('~')
     return (os.environ.get('AWS_SHARED_CREDENTIALS_FILE', os.path.join(home, '.aws', 'credentials')),
@@ -147,8 +159,7 @@ def write_ini(path, ini):
         os.chmod(path, 0o600)
 
 
-def profile_keys():
-    profile = get_config('profile') or 'steersight'
+def profile_keys(profile=PROFILE):
     ini = read_ini(aws_files()[0])
     if ini.has_section(profile):
         return (ini.get(profile, 'aws_access_key_id', fallback=''),
@@ -156,11 +167,23 @@ def profile_keys():
     return '', ''
 
 
-def save_keys(access, secret):
-    """Saves the keys for this computer account only, in the AWS profile the
-    project config names, so a checkout shared by several people never holds
+def migrate_old_profile():
+    """Copies keys saved under an earlier profile name ("steersight") to "msi",
+    so one set of MSI keys serves every lab data repository."""
+    if all(profile_keys()):
+        return
+    for old in OLD_PROFILES:
+        keys = profile_keys(old)
+        if all(keys):
+            save_keys(*keys, quiet=True)
+            return
+
+
+def save_keys(access, secret, quiet=False):
+    """Saves the keys for this computer account only, in the AWS profile
+    .dvc/config names, so a checkout shared by several people never holds
     anyone's keys."""
-    profile = get_config('profile') or 'steersight'
+    profile = PROFILE
     cred_path, conf_path = aws_files()
     ini = read_ini(cred_path)
     if not ini.has_section(profile):
@@ -175,8 +198,9 @@ def save_keys(access, secret):
     for k, v in CHECKSUM_ENV.items():
         conf.set(section, k.lower().replace('aws_', '', 1), v)
     write_ini(conf_path, conf)
-    say('Keys saved for your computer account only, in %s (profile "%s").'
-        % (cred_path, profile))
+    if not quiet:
+        say('Keys saved for your computer account only, in %s (profile "%s").'
+            % (cred_path, profile))
 
 
 def migrate_local_keys():
@@ -244,7 +268,7 @@ def share_folder():
 
 
 def cmd_setup(args):
-    say('SteerSight data setup\n')
+    say('Data setup for %s\n' % bucket_url())
     fix_git_ownership()
     ensure_venv()
     if '--shared' in args:
@@ -307,14 +331,18 @@ def cmd_check(args):
     client, bucket, endpoint = s3_client()
     say('Testing %s at %s ...' % (bucket, endpoint))
     try:
-        r = client.list_objects_v2(Bucket=bucket, MaxKeys=1)
+        client.list_objects_v2(Bucket=bucket, MaxKeys=1)
     except Exception as err:  # explain() maps the ones people hit
         fail('FAILED. ' + explain(err, bucket))
     say('OK: connected, and you can read the bucket.')
-    if r.get('KeyCount', 0):
-        say()
-        say('Download a folder with, for example:')
-        say('  %s pull topbrain-2025/derived/cases/ct_008' % launcher())
+    first = next(tracked(), None)
+    say()
+    if first:
+        say('See what\'s here with "%s ls", and download a folder with, for example:'
+            % launcher())
+        say('  %s pull %s' % (launcher(), first[0]))
+    else:
+        say('Nothing is tracked here yet; add data with "%s add".' % launcher())
 
 
 # ------------------------------------------------------------------- ls ----
@@ -326,11 +354,24 @@ def human_size(n):
         n /= 1000.0
 
 
+def is_other_repo(path):
+    """True for a folder that's a separate git repository inside this one,
+    such as steersight-data cloned inside vis-data."""
+    return os.path.abspath(path) != ROOT and os.path.exists(os.path.join(path, '.git'))
+
+
+def nested_repos():
+    return sorted(d for d in os.listdir(ROOT)
+                  if not d.startswith('.') and is_other_repo(os.path.join(ROOT, d)))
+
+
 def tracked():
     """Yields (path, size, nfiles) for each .dvc pointer file in the repository,
-    read from git's copy, so it needs no network and no download."""
+    read from git's copy, so it needs no network and no download. Separate
+    repositories inside this one are skipped; they have their own sdata."""
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = sorted(d for d in dirnames if not d.startswith('.'))
+        dirnames[:] = sorted(d for d in dirnames if not d.startswith('.')
+                             and not is_other_repo(os.path.join(dirpath, d)))
         for name in sorted(filenames):
             if not name.endswith('.dvc'):
                 continue
@@ -346,9 +387,19 @@ def cmd_ls(args):
     prefix = args[0].replace('\\', '/').strip('/') if args else ''
     rows = [r for r in tracked()
             if not prefix or r[0] == prefix or r[0].startswith(prefix + '/')]
-    if not rows:
+    others = [d for d in nested_repos() if not prefix or d == prefix.split('/')[0]]
+    if not rows and not others:
         fail('Nothing tracked%s. Run "git pull" to get the latest list.'
              % (' under ' + prefix if prefix else ''))
+    if not rows and prefix:
+        fail('%s is a separate repository. List it from there:  cd %s; %s ls'
+             % (others[0], others[0], launcher()))
+    if not rows:
+        say('Nothing is tracked in this repository yet; add data with "%s add".'
+            % launcher())
+        for d in others:
+            say('%s/ is a separate data repository: cd %s, then %s ls.' % (d, d, launcher()))
+        return
     width = max(len(r[0]) for r in rows)
     total = 0
     for path, size, nfiles in rows:
@@ -361,14 +412,16 @@ def cmd_ls(args):
     say('%d folder%s, %s in all. Download one with:  %s pull <folder>'
         % (len(rows), '' if len(rows) == 1 else 's', human_size(total), launcher()))
     say('Each dataset\'s README.md says what it is and how to cite it.')
+    for d in others:
+        say('%s/ is a separate data repository: cd %s, then %s ls.' % (d, d, launcher()))
 
 
 # ------------------------------------------------------------------ add ----
 
 def cmd_add(args):
     if len(args) != 2:
-        fail('Usage: %s add <source-folder> <destination-relative-to-steersight-data-root>\n'
-             'Example: %s add ~/scans/ct_011 topbrain-2025/derived/cases/ct_011'
+        fail('Usage: %s add <source-folder> <destination-relative-to-repo-root>\n'
+             'Example: %s add ~/Downloads/brain-atlas brain-atlas-2024/raw'
              % (launcher(), launcher()))
     src = os.path.abspath(os.path.expanduser(args[0]))
     dest_rel = args[1].replace('\\', '/').strip('/')
@@ -377,7 +430,14 @@ def cmd_add(args):
         fail('Not a folder: ' + src)
     if os.path.abspath(dest) == ROOT or dest_rel.startswith(('.', 'tools')):
         fail('Pick a data folder inside the repository, such as '
-             'topbrain-2025/derived/cases/ct_011.')
+             '<dataset>/raw or <dataset>/derived/<part>.')
+    part = ROOT
+    for name in dest_rel.split('/')[:-1]:
+        part = os.path.join(part, name)
+        if is_other_repo(part):
+            fail('%s is inside %s, a separate repository. Run its own sdata:\n'
+                 '  cd %s; %s add ...' % (dest_rel, os.path.relpath(part, ROOT),
+                                          os.path.relpath(part, ROOT), launcher()))
     if os.path.exists(dest) and os.path.abspath(src) != os.path.abspath(dest):
         fail('%s already exists. To update it, change the files there and run:\n'
              '  %s add %s %s' % (dest_rel, launcher(), dest_rel, dest_rel))
@@ -403,7 +463,7 @@ def cmd_add(args):
     if not os.path.exists(os.path.join(ROOT, top, 'README.md')):
         say()
         say('Also add %s/README.md: what the dataset is, its license and how to '
-            'cite it (see topbrain-2025/README.md).' % top)
+            'cite it.' % top)
 
 
 # ----------------------------------------------------------------- main ----
@@ -414,6 +474,7 @@ def main():
         say(__doc__.split('\n', 2)[2].strip().replace('    sdata ', '    ' + launcher() + ' '))
         return
     cmd, rest = args[0], args[1:]
+    migrate_old_profile()
     commands = {'setup': cmd_setup, 'check': cmd_check, 'ls': cmd_ls,
                 'add': cmd_add}
     if cmd in commands:

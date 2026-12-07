@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs tools/sdata.py, the SteerSight data helper. Start with: ./sdata setup
+# Runs tools/sdata.py, the lab data helper. Start with: ./sdata setup
 root="$(cd "$(dirname "$0")" && pwd)"
 if [ -x "$root/.venv/bin/python" ]; then
     exec "$root/.venv/bin/python" "$root/tools/sdata.py" "$@"
