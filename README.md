@@ -24,6 +24,22 @@ flowchart LR
 One helper, `sdata`, handles setup, downloads and uploads. Every git commit
 is a complete snapshot of the data, so any past version can be restored.
 
+## Quick start
+
+If you're already in the MSI group and have your S3 keys (see
+[Setup](#setup-once) if not):
+
+```bash
+cd /vis/data                       # your vis folder's data folder
+git clone https://github.com/steersight/steersight-data.git
+cd steersight-data
+./sdata setup                      # once: installs DVC, saves your keys, tests access
+./sdata ls                         # what's here, and what you've downloaded
+./sdata pull topbrain-2025/derived/cases/ct_008
+```
+
+On Windows, write `.\sdata` for `./sdata` throughout.
+
 ## Rules
 
 - **No patient records, ever.** Only de-identified research data (such as the
@@ -50,20 +66,23 @@ old paths finds the same relative paths under this repository's clone:
 steersight-data/                  this repository, cloned into vis/data
   topbrain-2025/
     README.md                    what the dataset is, its license, how to cite it
-    raw.dvc                      the release zip, as received
+    raw.dvc                      the release zip, as received (not uploaded yet)
     derived/cases/ct_008.dvc     one pointer per case folder
-  topcow/ ...
-  phantoms/ ...
-  head-neck-2016-09/ ...         the SPL head and neck atlas
+  topcow/ ...                    planned
+  phantoms/ ...                  planned
+  head-neck-2016-09/ ...         planned: the SPL head and neck atlas
 ```
 
-Each case or phantom folder is tracked as **one unit**, so you can download
-one case without the rest.
+Each dataset folder has a `README.md`, and is meant to have a `raw` part
+(the files exactly as received) and a `derived` part (everything made from
+them). Each case or phantom folder is tracked as **one unit**, so you can
+download one case without the rest. `./sdata ls` shows what is actually here today.
 
 ## Setup (once)
 
 You need Git and Python 3.9 or newer (on a Mac, `xcode-select --install`
-provides both), and three steps:
+provides both; on Windows, install Python from python.org or the Microsoft
+Store), and three steps:
 
 1. **Get into the MSI group.** Prof. Dan Keefe adds you to the `dfk` group in
    MyMSI (people without a UMN Internet ID need a Person of Interest account
@@ -95,14 +114,30 @@ Setup installs DVC into `.venv` inside the folder, asks for your MSI S3 keys
 saved for your own computer account only (in `~/.aws/credentials`, profile
 `msi`, shared with the lab's other data repositories), never in this folder
 or on GitHub. Run it again any time;
-`./sdata setup --keys` enters new keys, and `./sdata check` just tests.
+`./sdata setup --keys` enters new keys, and `./sdata check` just tests. For
+a script or a cluster job, set `SDATA_ACCESS_KEY` and `SDATA_SECRET_KEY` in
+the environment instead of typing the keys.
 
 MSI's storage works off campus without the UMN VPN.
 
 ## Everyday use
 
 `./sdata` (`.\sdata` on Windows) runs DVC with the settings MSI needs, so use it
-wherever DVC's documentation says `dvc`.
+wherever DVC's documentation says `dvc`. Never run `dvc` directly: MSI
+rejects its uploads.
+
+| Command | What it does |
+|---|---|
+| `./sdata setup` | once per computer account: DVC, your keys, a test |
+| `./sdata setup --keys` | enter new keys |
+| `./sdata setup --shared` | once per lab computer: let every account use this folder |
+| `./sdata check` | test your keys and access to the bucket |
+| `./sdata ls [folder]` | list the datasets, their sizes, and which you've downloaded |
+| `./sdata pull <folder> ...` | download those folders |
+| `./sdata add <source> <destination>` | copy a folder in, track it, upload it |
+| `./sdata <anything else>` | passed to DVC: `status`, `checkout`, `push`, `gc`, ... |
+
+`./sdata help` prints the same list.
 
 **See what's there.** `./sdata ls` lists every dataset folder in your
 checkout, with its size and whether you've downloaded it; `./sdata ls
@@ -147,8 +182,9 @@ goes inside this repository, following the layout above. For example:
 ./sdata add ~/scans/ct_011 topbrain-2025/derived/cases/ct_011
 ```
 
-It asks you to confirm the data contain no PHI first. To change a folder
-that's already tracked, edit its files, then run
+It asks you to confirm the data contain no PHI first. It copies the source
+folder (so you need room for a second copy), and leaves the original alone.
+To change a folder that's already tracked, edit its files, then run
 `./sdata add <dataset-folder-in-repo> <dataset-folder-in-repo>`, with the
 same path twice.
 
@@ -179,14 +215,16 @@ bucket (it was created from his MSI account) and the GitHub org.
 in your home folder. Old copies keep working during the move.
 
 **Lab computers** share one clone, for example `C:\vis\data\steersight-data`.
-Whoever clones it runs `.\sdata setup --shared` once (no administrator
-terminal needed), which lets every account on the computer update the folder.
+Whoever clones it runs `.\sdata setup --shared` once, which lets every
+account on the computer update the folder. On Windows that is all it takes
+(if it reports an error, run it once from an administrator terminal). On
+Linux it makes DVC's cache group-writable, and then prints the `chgrp` and
+`chmod` commands that give the folder to a group everyone is in; run them.
 Then each person runs `.\sdata setup` under their own login, so everyone uses
 their own keys; a shared lab login means shared keys, so prefer individual
 logins. Keep the shared folder on `main`, since pulling or checking out
 changes it for everyone; to add data or use an old version, work in your own
-clone. If two people run `sdata` at once, the second may stop with "Unable to
-acquire lock": run it again.
+clone.
 
 ## If something goes wrong
 
@@ -200,6 +238,13 @@ causes:
   `./sdata setup` on this computer account yet. (Keys saved by an older
   setup under the profile `steersight` are copied to `msi` automatically.)
 - **`XAmzContentSHA256Mismatch`:** you ran `dvc` directly; use `./sdata`.
+- **"Couldn't reach MSI's storage":** check your internet connection. It
+  normally works off campus without the VPN; if it still fails, try the UMN
+  VPN.
+- **"Unable to acquire lock":** someone else is running `sdata` in the same
+  folder (on a shared lab computer); run it again.
+- **`sdata needs Python 3.9 or newer`:** install Python (see
+  [Setup](#setup-once)), then run setup again.
 
 ## How it works, briefly
 

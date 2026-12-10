@@ -11,11 +11,12 @@ machines or public repositories.
 
 | Path | What it is |
 |---|---|
-| `raw.dvc` | the release as downloaded from Zenodo, unchanged |
+| `raw.dvc` | the release as downloaded from Zenodo, unchanged (not uploaded yet) |
 | `derived/cases/ct_NNN.dvc` | one prepared case per folder (meshes and volumes the apps read) |
 
 Download just the case you need, for example
-`dvc pull topbrain-2025/derived/cases/ct_008`.
+`./sdata pull topbrain-2025/derived/cases/ct_008` (`.\sdata` on Windows),
+from the repository's root.
 
 ## How to cite
 
