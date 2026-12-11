@@ -441,10 +441,6 @@ def cmd_add(args):
     if os.path.exists(dest) and os.path.abspath(src) != os.path.abspath(dest):
         fail('%s already exists. To update it, change the files there and run:\n'
              '  %s add %s %s' % (dest_rel, launcher(), dest_rel, dest_rel))
-    say('Only de-identified research data or phantom data may go here: no patient')
-    say('records and nothing with protected health information (PHI).')
-    if input('Is %s free of PHI? [y/N] ' % src).strip().lower() not in ('y', 'yes'):
-        fail('Nothing was added.')
     if not os.path.exists(dest):
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         say('Copying into %s ...' % dest_rel)
